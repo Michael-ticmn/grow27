@@ -4,18 +4,25 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## v1.182 (2026-11-29T04:00Z)
+
+### Removed Unused `azure-pipelines.yml`
+
+The pipeline file added in v1.181 was never used and is deleted. The `sw.js` comment about relative paths no longer names specific hosts. No app behavior change.
+
+---
+
 ## v1.181 (2026-11-29T03:10Z)
 
-### Relative PWA Paths + Azure Static Web App Pipeline (grow.patron27.com)
+### Relative PWA Paths
 
-Michael asked for a copy of the site on patron27.com, served from Azure (requested through the patron27-com-dc session, which owns patron27.com DNS and the patron27 Azure DevOps org). GitHub Pages stays the primary host. The new host serves from the root, so the `/grow27/` paths had to go.
+The manifest and service worker hard-coded `/grow27/`, so they only worked under that path. They are now relative, so the same files work under `/grow27/` (GitHub Pages) and at the root of a domain.
 
 - `manifest.json`: `start_url` and the four shortcuts changed from `/grow27/...` to `./...`, and `scope: "./"` added. On github.io they resolve to the same URLs as before, so installed PWAs keep their identity.
-- `sw.js`: every PRECACHE entry is relative (`./`, `./css/style.css`, ...). They resolve against the SW script URL, so the same file works at `/grow27/` and at a root origin.
-- `azure-pipelines.yml` (new): manual runs only (`trigger: none`, `pr: none`), shallow checkout (`fetchDepth: 1`; `.git` is 85 MB). It copies `index.html manifest.json sw.js version.json robots.txt css js icons public` and `data/prices` into `_site` and deploys it with `AzureStaticWebApp@0` to `grow27-web` using the secret variable `deployment_token`. Docs, scripts, workflows, `logo.svg` (unreferenced) and the `data/` configs are not deployed. It logs the `_site` size and warns above 200 MB (Free plan cap is 250 MB per environment; `data/prices` was 37.5 MB on 2026-11-28, growing about 4.5 MB a month).
-- The Azure copy's prices are only as fresh as its last manual run.
+- `sw.js`: every PRECACHE entry is relative (`./`, `./css/style.css`, ...). They resolve against the SW script URL.
+- This version also added an `azure-pipelines.yml`; it was never used and was removed in v1.182.
 
-Verified in headless Edge (raw CDP) against a copy built exactly like the pipeline's, served at a root origin and under `/grow27/`: the SW installed and precached all 12 entries at both, the manifest resolved `start_url` and `scope` correctly at both, and there were no same-origin 4xx/5xx responses. Michael checked the page on Live Server at the root.
+Verified in headless Edge (raw CDP) against a copy of the runtime files served at a root origin and under `/grow27/`: the SW installed and precached all 12 entries at both, the manifest resolved `start_url` and `scope` correctly at both, and there were no same-origin 4xx/5xx responses. Michael checked the page on Live Server at the root.
 
 **Still true after this change:** the app never registers the SW on either host. `calcSoy()` throws at `js/app.js:159`, before the `register('sw.js')` call at line 174 (see the UX review item in HANDOFF_QUEUE). The test above registered it by hand.
 

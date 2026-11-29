@@ -4,9 +4,10 @@ Decisions and open items for the next session to pick up.
 
 ---
 
-## Completed This Session (v1.181)
+## Completed This Session (v1.181–v1.182)
 
-- [x] Relative PWA paths + Azure pipeline (v1.181): `manifest.json` and `sw.js` no longer hard-code `/grow27/`; new `azure-pipelines.yml` (manual runs) deploys a runtime-only copy to Azure Static Web App `grow27-web`. Verified in headless Edge at a root origin and under `/grow27/`.
+- [x] Relative PWA paths (v1.181): `manifest.json` and `sw.js` no longer hard-code `/grow27/`. Verified in headless Edge at a root origin and under `/grow27/`.
+- [x] Removed the unused `azure-pipelines.yml` (v1.182).
 
 ## Completed Earlier (v1.178–v1.180)
 
@@ -38,12 +39,6 @@ Decisions and open items for the next session to pick up.
 - [x] Watchdog workflow fix — added `permissions: actions: write` for workflow_dispatch (v1.169)
 
 ## Pending Handoffs
-
-### [ ] [FROM: Code] Azure copy at grow.patron27.com — PIPELINE FILE READY 2026-11-29T03:10Z
-- **Owner of the Azure side:** the patron27-com-dc session (patron27.com DNS, Azure DevOps org `patron27`, project `grow27-site`, Static Web App `grow27-web`, default host icy-water-042490b10.3.azurestaticapps.net).
-- **Michael's steps once v1.181 is on main:** in DevOps project grow27-site, create a pipeline from the GitHub repo using the existing `azure-pipelines.yml` on main (authorize GitHub once), add secret variable `deployment_token` from grow27-web, run it. Then patron27-com-dc adds the DNS record and custom domain.
-- **Manual runs only** (Michael's call, relayed by patron27-com-dc 2026-11-29Z): the copy is a subdomain exercise and a link target for the patron27.com landing page, so its prices are only as fresh as its last run. To make it follow the scrapers, change `trigger: none` to a `main` branch trigger (with `batch: true`); scraper commit messages carry no `[skip ci]`, so their pushes would trigger it.
-- **SW still never registers** on either host until `calcSoy()` is fixed (UX review item below).
 
 ### [ ] [FROM: Code] Central blocked on GitHub Actions runners — OPEN 2026-11-17T21:10Z
 - **Symptom:** since 2026-11-11Z the runner gets the same 4,509-byte page for both Central URLs (no report, no og:image). From a home connection both pages and the parser work. See BUILD_LOG v1.178.
