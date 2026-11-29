@@ -1,9 +1,9 @@
 # Current State — grow27
 
-**Version:** 1.182
+**Version:** 1.183
 **Branch:** UserUpdates
 **Live site:** https://michael-ticmn.github.io/grow27/ (noindex since v1.179)
-**Last updated:** 2026-11-29T04:00Z
+**Last updated:** 2026-11-29T19:45Z
 
 ---
 
