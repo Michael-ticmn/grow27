@@ -1,15 +1,16 @@
 # Current State — grow27
 
-**Version:** 1.180
+**Version:** 1.181
 **Branch:** UserUpdates
 **Live site:** https://michael-ticmn.github.io/grow27/ (noindex since v1.179)
-**Last updated:** 2026-11-17T22:15Z
+**Azure copy:** Static Web App `grow27-web` (planned at grow.patron27.com), deployed by `azure-pipelines.yml` from Azure DevOps project patron27/grow27-site, manual runs only. Not yet deployed as of 2026-11-29T03:10Z.
+**Last updated:** 2026-11-29T03:10Z
 
 ---
 
 ## Architecture
 
-Single-page PWA served via GitHub Pages. No build step — vanilla HTML/CSS/JS.
+Single-page PWA served via GitHub Pages, plus a manually deployed copy on Azure Static Web Apps. No build step — vanilla HTML/CSS/JS. Manifest and service worker paths are relative (v1.181), so the same files work under `/grow27/` and at a root origin.
 
 ### Frontend
 | Module | File | Status |
