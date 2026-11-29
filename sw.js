@@ -1,18 +1,20 @@
-const CACHE = 'grow27-v1.180';
+const CACHE = 'grow27-v1.181';
 
-// Core files to precache for offline use
+// Core files to precache for offline use.
+// Paths are relative to this file, so the same build works at
+// michael-ticmn.github.io/grow27/ and at the root of grow.patron27.com.
 const PRECACHE = [
-  '/grow27/',
-  '/grow27/manifest.json',
-  '/grow27/version.json',
-  '/grow27/css/style.css',
-  '/grow27/css/mobile.css',
-  '/grow27/js/markets.js',
-  '/grow27/js/data-loader.js',
-  '/grow27/js/app.js',
-  '/grow27/icons/icon-32.png',
-  '/grow27/icons/icon-192.png',
-  '/grow27/icons/icon-512.png',
+  './',
+  './manifest.json',
+  './version.json',
+  './css/style.css',
+  './css/mobile.css',
+  './js/markets.js',
+  './js/data-loader.js',
+  './js/app.js',
+  './icons/icon-32.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js'
 ];
 
@@ -109,6 +111,7 @@ self.addEventListener('fetch', e => {
     })
   );
 });
+
 
 
 

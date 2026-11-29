@@ -4,7 +4,11 @@ Decisions and open items for the next session to pick up.
 
 ---
 
-## Completed This Session (v1.178–v1.180)
+## Completed This Session (v1.181)
+
+- [x] Relative PWA paths + Azure pipeline (v1.181): `manifest.json` and `sw.js` no longer hard-code `/grow27/`; new `azure-pipelines.yml` (manual runs) deploys a runtime-only copy to Azure Static Web App `grow27-web`. Verified in headless Edge at a root origin and under `/grow27/`.
+
+## Completed Earlier (v1.178–v1.180)
 
 - [x] Central paused on Actions (v1.180): `skipScrape` in barns-config.json. No fetch and no history writes, but the index row is still built, so the PWA and the staleness check keep seeing Central (alert about 2026-11-24 if nothing new arrives).
 
@@ -12,6 +16,7 @@ Decisions and open items for the next session to pick up.
 - [x] Central Holstein feeder fix (v1.178). An all-N/A Dairy Steers block no longer picks up the Holstein calf "up to" price (2026-11-16 stored 500 instead of N/A).
 - [x] Fetch diagnostics (v1.178). `fetchPage()` logs HTTP status, page title, and the text of any page under 10 KB.
 - [x] Central backfill on main (`a84ae9c`): 2026-11-11 Wednesday and 2026-11-16 Monday, fetched from a home connection, hogs null. `lastSuccess` now 2026-11-16.
+- [x] Central backfill #2 on main (`b11c2e0`, 2026-11-24): 2026-11-18 Wednesday and 2026-11-23 Monday, hogs null. Cleared the staleness failures that started 2026-11-24 01:48Z (3 failed runs); verification dispatch run 45501692212 passed. `lastSuccess` now 2026-11-23, so the next alert is about 2026-12-01. Plain HTTP worked (no browser, honest `grow27-scraper` UA). Main image upscaled 2x before OCR + "up to" normalized to "upto"; every value checked against the report images. Wednesday image had no date line; 2026-11-18 inferred from its Thanksgiving note and the screenshot timestamps.
 
 ## Completed Earlier (v1.177)
 
@@ -34,11 +39,23 @@ Decisions and open items for the next session to pick up.
 
 ## Pending Handoffs
 
+### [ ] [FROM: Code] Azure copy at grow.patron27.com — PIPELINE FILE READY 2026-11-29T03:10Z
+- **Owner of the Azure side:** the patron27-com-dc session (patron27.com DNS, Azure DevOps org `patron27`, project `grow27-site`, Static Web App `grow27-web`, default host icy-water-042490b10.3.azurestaticapps.net).
+- **Michael's steps once v1.181 is on main:** in DevOps project grow27-site, create a pipeline from the GitHub repo using the existing `azure-pipelines.yml` on main (authorize GitHub once), add secret variable `deployment_token` from grow27-web, run it. Then patron27-com-dc adds the DNS record and custom domain.
+- **Manual runs only** (Michael's call, relayed by patron27-com-dc 2026-11-29Z): the copy is a subdomain exercise and a link target for the patron27.com landing page, so its prices are only as fresh as its last run. To make it follow the scrapers, change `trigger: none` to a `main` branch trigger (with `batch: true`); scraper commit messages carry no `[skip ci]`, so their pushes would trigger it.
+- **SW still never registers** on either host until `calcSoy()` is fixed (UX review item below).
+
 ### [ ] [FROM: Code] Central blocked on GitHub Actions runners — OPEN 2026-11-17T21:10Z
 - **Symptom:** since 2026-11-11Z the runner gets the same 4,509-byte page for both Central URLs (no report, no og:image). From a home connection both pages and the parser work. See BUILD_LOG v1.178.
 - **Confirmed (v1.178 dry run, 2026-11-17T21:07Z):** HTTP 403 "Attention Required! | Cloudflare / Sorry, you have been blocked. You are unable to access weebly.com". A Weebly platform block of GitHub runners in every Azure region since 2026-11-11 between 17:47Z and 19:21Z; nothing changed on the grow27 side.
 - **Next:** move only the Central fetch to a home machine (caddie540, planned in the homeauto session). Actions already skips Central via `skipScrape` (v1.180); the home job must bypass that flag and write only `central.json` (the next Actions run rebuilds index.json from it). No self-hosted runner (the repo is public), and no proxies or stealth plugins. Michael decided not to contact Central.
 - **Silent window:** the backfill set `lastSuccess` to 2026-11-16, so the staleness alert stays quiet until about 2026-11-23 even while runners are blocked. The 2026-11-18 Wednesday sale is lost unless fixed or captured from home. Suggested: also alert when a barn records `fetch_failed` on two runs in a row.
+  - Update 2026-11-24: the alert fired as predicted; Nov 18 + Nov 23 backfilled (`b11c2e0`). Next alert about 2026-12-01 unless the Nov 25 / Nov 30 sales are captured.
+- **Found during backfill #2 (2026-11-24), inputs for the home job:**
+  - Plain HTTP from home returns the real page (200, ~27 KB) with a non-browser UA. Puppeteer/Edge not needed. The backfill used a fetch-backed stand-in for `browser.newPage().goto()`. Script is now `scripts/backfill-central.js` (usage in its header). Run it with `--root=` pointing at a current main checkout: the UserUpdates copy of `central.json` lags main (still `lastSuccess` 2026-11-16 on 2026-11-24).
+  - **Parser OCR accuracy (affects Actions history too, not yet checked):** `central.js` OCRs the main image at 1x. On 2026-11-23/18 that misread Wed beef low (205 read as 208), Mon heifer feeders (265 read as 250, 235 read as 230), and dropped two steer feeder brackets (325, 250). At 2x lanczos3 + sharpen the OCR was exact. But the feeder regexes only match `upto`, which exists only because 1x OCR runs the "up to" cell together, so upscaling alone empties the feeders. Fix both together: upscale the main image and accept `up\s*to`.
+  - **No date on the report:** the 2026-11-18 Wednesday image has no "Market Report - date" line. The orchestrator would stamp the run date. The home job needs a fallback (e.g. most recent matching sale day on or before the fetch date).
+  - **Feeder card stays on 2026-10-26:** after the backfill, index.json still shows Central `feederDate` 2026-10-26 (7 brackets) over 2026-11-23 (6 brackets). Same root cause as the "Barn feeder data: stale index entry" item below.
 
 ### [ ] [FROM: Code] UX review: end to end (logical flow, intuitive use, visual appeal) — FIND DONE 2026-10-06T01:03Z, VERIFY NEXT
 - **Ask (Michael, 2026-10-05):** review the website end to end for logical flow, intuitive use and visual appeal; identify and classify suggested updates.
