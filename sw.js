@@ -1,8 +1,8 @@
-const CACHE = 'grow27-v1.181';
+const CACHE = 'grow27-v1.182';
 
 // Core files to precache for offline use.
-// Paths are relative to this file, so the same build works at
-// michael-ticmn.github.io/grow27/ and at the root of grow.patron27.com.
+// Paths are relative to this file, so the same build works under a
+// subpath or at the root of a domain.
 const PRECACHE = [
   './',
   './manifest.json',
@@ -111,6 +111,7 @@ self.addEventListener('fetch', e => {
     })
   );
 });
+
 
 
 
