@@ -4,6 +4,23 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## v1.183 (2026-11-29T19:45Z)
+
+### Soy Margin Calculator Fixed; Startup Code After `calcSoy()` Runs Again
+
+Broken since v1.53 (2026-03-23), when the margin calculator fields moved from hard-coded markup to `renderCalcFields()`.
+
+- **Cause 1, colliding ids:** for grain calculators the renderer named each value label `'cv-' + id` with the `c-`/`s-` prefix stripped, so corn and soy both created `cv-yield`, `cv-seed`, `cv-fert`, `cv-chem`, `cv-land`, `cv-mach`, `cv-sale` and `cv-acres`. `getElementById` returns corn's, so moving a soy slider rewrote the corn label (soy sale to $12.00 changed corn's displayed sale price from $4.30 to $12.00; corn's math was unaffected).
+- **Cause 2, missing element:** `calcSoy()` writes `sv-sale`, which no longer existed after v1.53, so it threw `Cannot set properties of null` every time it ran. The soy results never left "—".
+- **Knock-on:** the throw happens at `js/app.js:159` during startup, so nothing after it ran: price auto-refresh (5 min open/online, 15 min closed), weather refresh (30 min) and `navigator.serviceWorker.register('sw.js')`. The `calc()` and `calcDairy()` calls at load were skipped too (their other callers were not checked).
+- **Fix (`js/markets.js` `renderCalcFields()`, 3 places):** the value label id is now `id.replace(/^([cs])-/, '$1v-')`, so corn keeps `cv-*` and soy gets `sv-*`, which is what `calcSoy()` already expects. No other code referenced the soy `cv-*` ids.
+
+Verified in headless Edge (raw CDP) before and after: before, 8 duplicate ids, soy results "—", two page errors, no SW. After: no duplicate ids, soy shows $470.00/ac cost and $9.40/bu break-even on load, moving the soy sale price updates the soy verdict and leaves the corn label alone, no page errors, SW activated.
+
+**Behavior change for users:** with the page open, futures prices now refresh on their own and the service worker caches the app for offline use, neither of which has happened since March.
+
+---
+
 ## v1.182 (2026-11-29T04:00Z)
 
 ### Removed Unused `azure-pipelines.yml`

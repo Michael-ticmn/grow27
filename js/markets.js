@@ -86,7 +86,7 @@ function renderCalcFields(containerId, fields, mode, fnName) {
     // Build oninput handlers based on mode
     var rangeHandler, numHandler;
     if (mode === 'grain') {
-      var numId = id + '-n', valId = 'cv-' + id.replace(/^[cs]-/, '');
+      var numId = id + '-n', valId = id.replace(/^([cs])-/, '$1v-');
       if (f.vid) valId = f.vid;
       var fmt = dec > 0
         ? "'" + prefix + "'+parseFloat(this.value).toFixed(" + dec + ")"
@@ -106,7 +106,7 @@ function renderCalcFields(containerId, fields, mode, fnName) {
     // Label with display value
     var labelInner;
     if (mode === 'grain') {
-      var valId2 = 'cv-' + id.replace(/^[cs]-/, '');
+      var valId2 = id.replace(/^([cs])-/, '$1v-');
       if (f.vid) valId2 = f.vid;
       labelInner = f.label + ' <span style="display:flex;align-items:center;gap:5px;white-space:nowrap;"><span class="fv" id="' + valId2 + '">' + dispVal + '</span><span style="font-size:12px;color:var(--txt3);font-weight:400;">' + f.unit + '</span></span>';
     } else if (mode === 'cattle') {
@@ -118,7 +118,7 @@ function renderCalcFields(containerId, fields, mode, fnName) {
     if (f.numberOnly) {
       return '<div class="calc-field"' + fw + '><label>' + labelInner + '</label>' +
         '<input type="number" id="' + id + '" value="' + f.val + '" min="' + f.min + '" max="' + f.max + '" oninput="' + (mode === 'grain'
-          ? "document.getElementById('" + (f.vid || 'cv-' + id.replace(/^[cs]-/, '')) + "').textContent=this.value;" + fnName + "()"
+          ? "document.getElementById('" + (f.vid || id.replace(/^([cs])-/, '$1v-')) + "').textContent=this.value;" + fnName + "()"
           : numHandler) + '" style="margin-top:4px;"></div>';
     }
 

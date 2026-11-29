@@ -4,7 +4,9 @@ Decisions and open items for the next session to pick up.
 
 ---
 
-## Completed This Session (v1.181–v1.182)
+## Completed This Session (v1.181–v1.183)
+
+- [x] Soy margin calculator fixed (v1.183): soy value labels get `sv-` ids instead of colliding `cv-` ids, so `calcSoy()` no longer throws on load. This also turns on, for the first time since v1.53 (2026-03-23), the startup code after `js/app.js:159`: price auto-refresh (5/15 min), weather refresh (30 min) and service worker registration. Closes the top item of the prior PWA review referenced in the UX review item below.
 
 - [x] Relative PWA paths (v1.181): `manifest.json` and `sw.js` no longer hard-code `/grow27/`. Verified in headless Edge at a root origin and under `/grow27/`.
 - [x] Removed the unused `azure-pipelines.yml` (v1.182).
@@ -57,7 +59,7 @@ Decisions and open items for the next session to pick up.
 - **Everything lives in** `.claude/ux-review-2026-10-05/` (untracked, local only). Start with `RESUME.md` there.
 - **Evidence:** live site v1.175 captured 2026-10-05T21:12Z in headless Edge (throwaway profile): 201 phone/desktop screens across all 26 views, visible text per view, automated audits (text under 11px, contrast, tap targets, console and network errors, load time).
 - **Find phase (complete):** 9 reviewers (5 areas + 4 lenses) produced 169 raw findings (P1 36, P2 103, P3 30), none verified yet. Expect heavy duplication across the lens reviewers. Saved as JSON in `results/reviewers-completed-batch1.json` and `-batch2.json`, with readable `findings-batch*-UNVERIFIED.md` indexes. Batch 2 first hit the plan session limit and was re-run after the 7:30 PM CT reset.
-- **Related review:** a concurrent session's PWA review (code and pipeline focus, items claimed verified) is copied to `results/prior-pwa-review-2026-10-05.md`. Its top item: `calcSoy()` throws on every load (`js/app.js:159`), so price auto-refresh, weather refresh and service worker registration never run. Re-verified here: `js/markets.js:1301` writes `sv-sale`, which no markup or code creates (the field renderer makes `s-yield` from `markets.js:148` and uses a `cv-` prefix), and the live capture logged that exact null `textContent` error on every load. The verify step merges it with this review's findings.
+- **Related review:** a concurrent session's PWA review (code and pipeline focus, items claimed verified) is copied to `results/prior-pwa-review-2026-10-05.md`. Its top item (FIXED in v1.183, drop it from the verify run): `calcSoy()` throws on every load (`js/app.js:159`), so price auto-refresh, weather refresh and service worker registration never run. Re-verified here: `js/markets.js:1301` writes `sv-sale`, which no markup or code creates (the field renderer makes `s-yield` from `markets.js:148` and uses a `cv-` prefix), and the live capture logged that exact null `textContent` error on every load. The verify step merges it with this review's findings.
 - **Next:** run `workflow/verify-findings.js` (merge duplicates including the prior review, adversarially verify each finding, second-check every P1), then write the final classified list (P1/P2/P3 × flow/use/visual × type × effort × UserUpdates/dev lane) back into this file.
 - **Usage:** the find phase was heavy, about 4.8M subagent tokens in total: 2.6M in a first run that hit the plan limit while a concurrent desktop + PWA review session was also running, then 2.2M for the re-run. Start the verify run at the beginning of a fresh plan window, with no other heavy session running.
 
