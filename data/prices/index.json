@@ -1297,15 +1297,15 @@
         "feeder": {
           "beef": {
             "low": null,
-            "high": 440
+            "high": 470
           },
           "crossbred": {
-            "low": 405,
-            "high": 595
+            "low": null,
+            "high": 455
           },
           "holstein": {
-            "low": 220,
-            "high": 451
+            "low": null,
+            "high": 575
           },
           "liteTest": false
         },
@@ -1313,7 +1313,7 @@
           {
             "range": "300–500#",
             "low": null,
-            "price": 440,
+            "price": 470,
             "types": [
               "beef"
             ],
@@ -1322,16 +1322,7 @@
           {
             "range": "500–700#",
             "low": null,
-            "price": 355,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "700–900#",
-            "low": null,
-            "price": 307,
+            "price": 340,
             "types": [
               "beef"
             ],
@@ -1340,7 +1331,7 @@
           {
             "range": "300–500#",
             "low": null,
-            "price": 425,
+            "price": 450,
             "types": [
               "beef"
             ],
@@ -1349,7 +1340,7 @@
           {
             "range": "500–700#",
             "low": null,
-            "price": 385,
+            "price": 330,
             "types": [
               "beef"
             ],
@@ -1357,8 +1348,8 @@
           },
           {
             "range": "300–600#",
-            "low": 425,
-            "price": 595,
+            "low": null,
+            "price": 455,
             "types": [
               "crossbred"
             ],
@@ -1366,8 +1357,8 @@
           },
           {
             "range": "300–600#",
-            "low": 405,
-            "price": 590,
+            "low": null,
+            "price": 415,
             "types": [
               "crossbred"
             ],
@@ -1375,26 +1366,8 @@
           },
           {
             "range": "200–400#",
-            "low": 290,
-            "price": 450,
-            "types": [
-              "holstein"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "400–600#",
-            "low": 220,
-            "price": 451,
-            "types": [
-              "holstein"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "600–1000#",
             "low": null,
-            "price": 238,
+            "price": 575,
             "types": [
               "holstein"
             ],
@@ -1413,11 +1386,11 @@
     "id": "rockcreek",
     "name": "Rock Creek Livestock Market",
     "location": "Pine City MN",
-    "lastSuccess": "2026-11-23",
+    "lastSuccess": "2026-11-30",
     "slaughter": {
       "beef": {
-        "low": 190,
-        "high": 217
+        "low": 195,
+        "high": 216
       },
       "crossbred": null,
       "holstein": {
@@ -1426,7 +1399,7 @@
       }
     },
     "slaughterSaleDay": "Monday",
-    "slaughterDate": "2026-11-23",
+    "slaughterDate": "2026-11-30",
     "feeder": {
       "beef": {
         "low": 240,
@@ -1584,11 +1557,11 @@
     "saleDays": [
       {
         "day": "Monday",
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "slaughter": {
           "beef": {
-            "low": 190,
-            "high": 217
+            "low": 195,
+            "high": 216
           },
           "crossbred": null,
           "holstein": {
@@ -1611,8 +1584,8 @@
         "feederWeights": [
           {
             "range": "110–145#",
-            "low": 230,
-            "price": 280,
+            "low": 240,
+            "price": 330,
             "types": [
               "beef"
             ],
