@@ -1,8 +1,8 @@
 {
   "id": "chs",
   "name": "CHS",
-  "lastUpdated": "2026-12-01",
-  "lastSuccess": "2026-12-01",
+  "lastUpdated": "2026-12-02",
+  "lastSuccess": "2026-12-02",
   "history": [
     {
       "date": "2026-03-22",
@@ -27719,6 +27719,99 @@
               "basis": -0.6,
               "change": "0.0025",
               "cbot": "12.1350"
+            }
+          ]
+        }
+      },
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-02",
+      "scrapedAt": "2026-12-02T07:23:12.935Z",
+      "locations": {
+        "fairmont": {
+          "name": "Fairmont",
+          "corn": [],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.77,
+              "futuresMonth": "ZSF27",
+              "basis": -0.05,
+              "change": "0.1175",
+              "cbot": "12.8275"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.77,
+              "futuresMonth": "ZSF27",
+              "basis": -0.05,
+              "change": "0.1175",
+              "cbot": "12.8275"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.63,
+              "futuresMonth": "ZSH27",
+              "basis": -0.2,
+              "change": "0.1250",
+              "cbot": "12.8300"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.63,
+              "futuresMonth": "ZSH27",
+              "basis": -0.2,
+              "change": "0.1250",
+              "cbot": "12.8300"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.66,
+              "futuresMonth": "ZSK27",
+              "basis": -0.2,
+              "change": "0.1150",
+              "cbot": "12.8600"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.66,
+              "futuresMonth": "ZSK27",
+              "basis": -0.2,
+              "change": "0.1150",
+              "cbot": "12.8600"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.62,
+              "futuresMonth": "ZSN27",
+              "basis": -0.25,
+              "change": "0.1075",
+              "cbot": "12.8775"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 12.62,
+              "futuresMonth": "ZSN27",
+              "basis": -0.25,
+              "change": "0.1075",
+              "cbot": "12.8775"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.64,
+              "futuresMonth": "ZSX27",
+              "basis": -0.5,
+              "change": "0.0625",
+              "cbot": "12.1475"
+            },
+            {
+              "delivery": "Jan28",
+              "cash": 11.65,
+              "futuresMonth": "ZSF28",
+              "basis": -0.6,
+              "change": "0.0600",
+              "cbot": "12.2500"
             }
           ]
         }
