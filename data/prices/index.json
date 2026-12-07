@@ -736,7 +736,7 @@
     "id": "lanesboro",
     "name": "Lanesboro Sales Commission",
     "location": "Lanesboro MN",
-    "lastSuccess": "2026-12-02",
+    "lastSuccess": "2026-12-04",
     "slaughter": {
       "beef": {
         "low": 200,
@@ -981,6 +981,86 @@
     "liteTestNote": null,
     "saleDays": [
       {
+        "day": "Friday",
+        "date": "2026-12-04",
+        "slaughter": {
+          "beef": null,
+          "crossbred": null,
+          "holstein": null
+        },
+        "feeder": {
+          "beef": {
+            "low": 262,
+            "high": 317
+          },
+          "crossbred": null,
+          "holstein": {
+            "low": 235,
+            "high": 235
+          },
+          "liteTest": false
+        },
+        "feederWeights": [
+          {
+            "range": "300–500#",
+            "low": 317,
+            "price": 317,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "500–700#",
+            "low": 301,
+            "price": 301,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "700–900#",
+            "low": 284,
+            "price": 284,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "300–500#",
+            "low": 285,
+            "price": 285,
+            "types": [
+              "beef"
+            ],
+            "sex": "heifer"
+          },
+          {
+            "range": "500–700#",
+            "low": 262,
+            "price": 262,
+            "types": [
+              "beef"
+            ],
+            "sex": "heifer"
+          },
+          {
+            "range": "400–600#",
+            "low": 235,
+            "price": 235,
+            "types": [
+              "holstein"
+            ],
+            "sex": "steer"
+          }
+        ],
+        "repSales": null,
+        "hogs": null,
+        "liteTestNote": null
+      },
+      {
         "day": "Wednesday",
         "date": "2026-12-02",
         "slaughter": {
@@ -1094,98 +1174,6 @@
         },
         "hogs": null,
         "liteTestNote": null
-      },
-      {
-        "day": "Friday",
-        "date": "2026-11-27",
-        "slaughter": {
-          "beef": null,
-          "crossbred": null,
-          "holstein": null
-        },
-        "feeder": {
-          "beef": {
-            "low": null,
-            "high": 470
-          },
-          "crossbred": {
-            "low": null,
-            "high": 455
-          },
-          "holstein": {
-            "low": null,
-            "high": 575
-          },
-          "liteTest": false
-        },
-        "feederWeights": [
-          {
-            "range": "300–500#",
-            "low": null,
-            "price": 470,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "500–700#",
-            "low": null,
-            "price": 340,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "300–500#",
-            "low": null,
-            "price": 450,
-            "types": [
-              "beef"
-            ],
-            "sex": "heifer"
-          },
-          {
-            "range": "500–700#",
-            "low": null,
-            "price": 330,
-            "types": [
-              "beef"
-            ],
-            "sex": "heifer"
-          },
-          {
-            "range": "300–600#",
-            "low": null,
-            "price": 455,
-            "types": [
-              "crossbred"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "300–600#",
-            "low": null,
-            "price": 415,
-            "types": [
-              "crossbred"
-            ],
-            "sex": "heifer"
-          },
-          {
-            "range": "200–400#",
-            "low": null,
-            "price": 575,
-            "types": [
-              "holstein"
-            ],
-            "sex": "steer"
-          }
-        ],
-        "repSales": null,
-        "hogs": null,
-        "liteTestNote": null
       }
     ],
     "trend": "down",
@@ -1199,7 +1187,7 @@
     "slaughter": {
       "beef": {
         "low": 195,
-        "high": 216
+        "high": 217.5
       },
       "crossbred": null,
       "holstein": {
@@ -1513,7 +1501,7 @@
         "slaughter": {
           "beef": {
             "low": 195,
-            "high": 216
+            "high": 217.5
           },
           "crossbred": null,
           "holstein": {
@@ -1523,21 +1511,21 @@
         },
         "feeder": {
           "beef": {
-            "low": 265,
-            "high": 475
+            "low": 282.5,
+            "high": 465
           },
           "crossbred": null,
           "holstein": {
-            "low": 260,
-            "high": 260
+            "low": 250,
+            "high": 250
           },
           "liteTest": false
         },
         "feederWeights": [
           {
             "range": "110–145#",
-            "low": 240,
-            "price": 330,
+            "low": 220,
+            "price": 310,
             "types": [
               "beef"
             ],
@@ -1546,7 +1534,7 @@
           {
             "range": "400–800#",
             "low": 200,
-            "price": 260,
+            "price": 250,
             "types": [
               "holstein"
             ],
@@ -1555,7 +1543,7 @@
           {
             "range": "300–400#",
             "low": 350,
-            "price": 475,
+            "price": 465,
             "types": [
               "beef"
             ],
@@ -1563,8 +1551,8 @@
           },
           {
             "range": "400–500#",
-            "low": 350,
-            "price": 455,
+            "low": 330,
+            "price": 420,
             "types": [
               "beef"
             ],
@@ -1572,8 +1560,8 @@
           },
           {
             "range": "500–600#",
-            "low": 305,
-            "price": 405,
+            "low": 310,
+            "price": 435,
             "types": [
               "beef"
             ],
@@ -1581,8 +1569,8 @@
           },
           {
             "range": "600–700#",
-            "low": 310,
-            "price": 377.5,
+            "low": 295,
+            "price": 375,
             "types": [
               "beef"
             ],
@@ -1590,8 +1578,8 @@
           },
           {
             "range": "700–800#",
-            "low": 262.5,
-            "price": 320,
+            "low": 265,
+            "price": 325,
             "types": [
               "beef"
             ],
@@ -1599,8 +1587,8 @@
           },
           {
             "range": "800–900#",
-            "low": 220,
-            "price": 300,
+            "low": 230,
+            "price": 282.5,
             "types": [
               "beef"
             ],
@@ -1609,7 +1597,7 @@
           {
             "range": "300–400#",
             "low": 330,
-            "price": 457.5,
+            "price": 445,
             "types": [
               "beef"
             ],
@@ -1617,8 +1605,8 @@
           },
           {
             "range": "400–500#",
-            "low": 320,
-            "price": 420,
+            "low": 305,
+            "price": 415,
             "types": [
               "beef"
             ],
@@ -1626,8 +1614,8 @@
           },
           {
             "range": "500–600#",
-            "low": 320,
-            "price": 395,
+            "low": 305,
+            "price": 375,
             "types": [
               "beef"
             ],
@@ -1635,7 +1623,7 @@
           },
           {
             "range": "600–700#",
-            "low": 290,
+            "low": 265,
             "price": 330,
             "types": [
               "beef"
@@ -1645,7 +1633,7 @@
           {
             "range": "700–800#",
             "low": 240,
-            "price": 292.5,
+            "price": 320,
             "types": [
               "beef"
             ],
@@ -1654,7 +1642,7 @@
           {
             "range": "800–900#",
             "low": 210,
-            "price": 265,
+            "price": 290,
             "types": [
               "beef"
             ],
