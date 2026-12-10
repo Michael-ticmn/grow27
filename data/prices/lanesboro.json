@@ -2,9 +2,125 @@
   "id": "lanesboro",
   "name": "Lanesboro Sales Commission",
   "location": "Lanesboro MN",
-  "lastUpdated": "2026-12-09",
-  "lastSuccess": "2026-12-04",
+  "lastUpdated": "2026-12-10",
+  "lastSuccess": "2026-12-09",
   "history": [
+    {
+      "date": "2026-12-09",
+      "slaughter": {
+        "beef": {
+          "low": 170,
+          "high": 209
+        },
+        "crossbred": null,
+        "holstein": {
+          "low": 186,
+          "high": 193
+        }
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "feederWeights": [],
+      "saleDay": "Wednesday",
+      "liteTestNote": null,
+      "repSales": {
+        "label": "topProducers",
+        "finishWeightAvgs": [
+          {
+            "range": "1200-1299 lbs",
+            "type": "beef",
+            "avgPrice": 203.5,
+            "head": 1
+          },
+          {
+            "range": "1300-1399 lbs",
+            "type": "beef",
+            "avgPrice": 204.5,
+            "head": 2
+          },
+          {
+            "range": "1400-1499 lbs",
+            "type": "beef",
+            "avgPrice": 204.29,
+            "head": 6
+          },
+          {
+            "range": "1500-1599 lbs",
+            "type": "beef",
+            "avgPrice": 202.88,
+            "head": 10
+          },
+          {
+            "range": "1600-1699 lbs",
+            "type": "beef",
+            "avgPrice": 203.25,
+            "head": 2
+          }
+        ],
+        "feederWeightAvgs": [],
+        "bullsWeightAvgs": [
+          {
+            "range": "1400-1499 lbs",
+            "avgPrice": 130,
+            "head": 1
+          },
+          {
+            "range": "1500-1599 lbs",
+            "avgPrice": 168.33,
+            "head": 3
+          },
+          {
+            "range": "1600-1699 lbs",
+            "avgPrice": 189.42,
+            "head": 6
+          },
+          {
+            "range": "1700-1799 lbs",
+            "avgPrice": 170,
+            "head": 3
+          }
+        ],
+        "cowsWeightAvgs": [
+          {
+            "range": "1800-1899 lbs",
+            "avgPrice": 158.5,
+            "head": 2
+          },
+          {
+            "range": "1900-1999 lbs",
+            "avgPrice": 156,
+            "head": 3
+          },
+          {
+            "range": "2000-2099 lbs",
+            "avgPrice": 129,
+            "head": 1
+          },
+          {
+            "range": "2200-2299 lbs",
+            "avgPrice": 169,
+            "head": 1
+          },
+          {
+            "range": "2300-2399 lbs",
+            "avgPrice": 172,
+            "head": 1
+          }
+        ],
+        "headCount": {
+          "finished": 21,
+          "feeder": 0,
+          "bulls": 13,
+          "cows": 8
+        }
+      },
+      "hogs": null,
+      "source": "scraped"
+    },
     {
       "date": "2026-12-02",
       "slaughter": {
