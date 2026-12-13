@@ -2,9 +2,24 @@
   "id": "pipestone",
   "name": "Pipestone Livestock Auction",
   "location": "Pipestone MN",
-  "lastUpdated": "2026-12-12",
+  "lastUpdated": "2026-12-13",
   "lastSuccess": null,
   "history": [
+    {
+      "date": "2026-12-12",
+      "slaughter": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "source": "pending"
+    },
     {
       "date": "2026-12-11",
       "slaughter": {
@@ -3966,7 +3981,7 @@
       "source": "pending"
     },
     {
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "slaughter": {
         "beef": null,
         "crossbred": null,
