@@ -2,8 +2,8 @@
   "id": "lanesboro",
   "name": "Lanesboro Sales Commission",
   "location": "Lanesboro MN",
-  "lastUpdated": "2026-12-14",
-  "lastSuccess": "2026-12-09",
+  "lastUpdated": "2026-12-15",
+  "lastSuccess": "2026-12-11",
   "history": [
     {
       "date": "2026-12-09",
@@ -118,6 +118,87 @@
           "cows": 8
         }
       },
+      "hogs": null,
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-04",
+      "slaughter": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null
+      },
+      "feeder": {
+        "beef": {
+          "low": 262,
+          "high": 317
+        },
+        "crossbred": null,
+        "holstein": {
+          "low": 235,
+          "high": 235
+        },
+        "liteTest": false
+      },
+      "feederWeights": [
+        {
+          "range": "300–500#",
+          "low": 317,
+          "price": 317,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "500–700#",
+          "low": 301,
+          "price": 301,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "700–900#",
+          "low": 284,
+          "price": 284,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "300–500#",
+          "low": 285,
+          "price": 285,
+          "types": [
+            "beef"
+          ],
+          "sex": "heifer"
+        },
+        {
+          "range": "500–700#",
+          "low": 262,
+          "price": 262,
+          "types": [
+            "beef"
+          ],
+          "sex": "heifer"
+        },
+        {
+          "range": "400–600#",
+          "low": 235,
+          "price": 235,
+          "types": [
+            "holstein"
+          ],
+          "sex": "steer"
+        }
+      ],
+      "saleDay": "Friday",
+      "liteTestNote": null,
+      "repSales": null,
       "hogs": null,
       "source": "scraped"
     },
@@ -9629,7 +9710,7 @@
       "source": "scraped"
     },
     {
-      "date": "2026-12-04",
+      "date": "2026-12-11",
       "slaughter": {
         "beef": null,
         "crossbred": null,
@@ -9637,21 +9718,21 @@
       },
       "feeder": {
         "beef": {
-          "low": 262,
-          "high": 317
+          "low": 242,
+          "high": 312
         },
         "crossbred": null,
         "holstein": {
-          "low": 235,
-          "high": 235
+          "low": 225,
+          "high": 255
         },
         "liteTest": false
       },
       "feederWeights": [
         {
           "range": "300–500#",
-          "low": 317,
-          "price": 317,
+          "low": 312,
+          "price": 312,
           "types": [
             "beef"
           ],
@@ -9659,8 +9740,8 @@
         },
         {
           "range": "500–700#",
-          "low": 301,
-          "price": 301,
+          "low": 260,
+          "price": 260,
           "types": [
             "beef"
           ],
@@ -9668,35 +9749,26 @@
         },
         {
           "range": "700–900#",
-          "low": 284,
-          "price": 284,
+          "low": 242,
+          "price": 242,
           "types": [
             "beef"
           ],
           "sex": "steer"
         },
         {
-          "range": "300–500#",
-          "low": 285,
-          "price": 285,
-          "types": [
-            "beef"
-          ],
-          "sex": "heifer"
-        },
-        {
-          "range": "500–700#",
-          "low": 262,
-          "price": 262,
-          "types": [
-            "beef"
-          ],
-          "sex": "heifer"
-        },
-        {
           "range": "400–600#",
-          "low": 235,
-          "price": 235,
+          "low": 255,
+          "price": 255,
+          "types": [
+            "holstein"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "600–1000#",
+          "low": 225,
+          "price": 225,
           "types": [
             "holstein"
           ],

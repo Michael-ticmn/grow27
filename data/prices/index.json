@@ -808,7 +808,7 @@
     "id": "lanesboro",
     "name": "Lanesboro Sales Commission",
     "location": "Lanesboro MN",
-    "lastSuccess": "2026-12-09",
+    "lastSuccess": "2026-12-11",
     "slaughter": {
       "beef": {
         "low": 170,
@@ -1053,6 +1053,77 @@
     "liteTestNote": null,
     "saleDays": [
       {
+        "day": "Friday",
+        "date": "2026-12-11",
+        "slaughter": {
+          "beef": null,
+          "crossbred": null,
+          "holstein": null
+        },
+        "feeder": {
+          "beef": {
+            "low": 242,
+            "high": 312
+          },
+          "crossbred": null,
+          "holstein": {
+            "low": 225,
+            "high": 255
+          },
+          "liteTest": false
+        },
+        "feederWeights": [
+          {
+            "range": "300–500#",
+            "low": 312,
+            "price": 312,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "500–700#",
+            "low": 260,
+            "price": 260,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "700–900#",
+            "low": 242,
+            "price": 242,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "400–600#",
+            "low": 255,
+            "price": 255,
+            "types": [
+              "holstein"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "600–1000#",
+            "low": 225,
+            "price": 225,
+            "types": [
+              "holstein"
+            ],
+            "sex": "steer"
+          }
+        ],
+        "repSales": null,
+        "hogs": null,
+        "liteTestNote": null
+      },
+      {
         "day": "Wednesday",
         "date": "2026-12-09",
         "slaughter": {
@@ -1166,86 +1237,6 @@
         },
         "hogs": null,
         "liteTestNote": null
-      },
-      {
-        "day": "Friday",
-        "date": "2026-12-04",
-        "slaughter": {
-          "beef": null,
-          "crossbred": null,
-          "holstein": null
-        },
-        "feeder": {
-          "beef": {
-            "low": 262,
-            "high": 317
-          },
-          "crossbred": null,
-          "holstein": {
-            "low": 235,
-            "high": 235
-          },
-          "liteTest": false
-        },
-        "feederWeights": [
-          {
-            "range": "300–500#",
-            "low": 317,
-            "price": 317,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "500–700#",
-            "low": 301,
-            "price": 301,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "700–900#",
-            "low": 284,
-            "price": 284,
-            "types": [
-              "beef"
-            ],
-            "sex": "steer"
-          },
-          {
-            "range": "300–500#",
-            "low": 285,
-            "price": 285,
-            "types": [
-              "beef"
-            ],
-            "sex": "heifer"
-          },
-          {
-            "range": "500–700#",
-            "low": 262,
-            "price": 262,
-            "types": [
-              "beef"
-            ],
-            "sex": "heifer"
-          },
-          {
-            "range": "400–600#",
-            "low": 235,
-            "price": 235,
-            "types": [
-              "holstein"
-            ],
-            "sex": "steer"
-          }
-        ],
-        "repSales": null,
-        "hogs": null,
-        "liteTestNote": null
       }
     ],
     "trend": "down",
@@ -1255,20 +1246,20 @@
     "id": "rockcreek",
     "name": "Rock Creek Livestock Market",
     "location": "Pine City MN",
-    "lastSuccess": "2026-12-02",
+    "lastSuccess": "2026-12-14",
     "slaughter": {
       "beef": {
-        "low": 195,
-        "high": 217.5
+        "low": 184,
+        "high": 200
       },
       "crossbred": null,
       "holstein": {
-        "low": 180,
-        "high": 190
+        "low": 165,
+        "high": 180
       }
     },
     "slaughterSaleDay": "Monday",
-    "slaughterDate": "2026-11-30",
+    "slaughterDate": "2026-12-14",
     "feeder": {
       "beef": {
         "low": 240,
@@ -1425,6 +1416,164 @@
     "liteTestNote": null,
     "saleDays": [
       {
+        "day": "Monday",
+        "date": "2026-12-14",
+        "slaughter": {
+          "beef": {
+            "low": 184,
+            "high": 200
+          },
+          "crossbred": null,
+          "holstein": {
+            "low": 165,
+            "high": 180
+          }
+        },
+        "feeder": {
+          "beef": {
+            "low": 282.5,
+            "high": 465
+          },
+          "crossbred": null,
+          "holstein": {
+            "low": 250,
+            "high": 250
+          },
+          "liteTest": false
+        },
+        "feederWeights": [
+          {
+            "range": "110–145#",
+            "low": 220,
+            "price": 290,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "400–800#",
+            "low": 200,
+            "price": 250,
+            "types": [
+              "holstein"
+            ],
+            "label": "hol"
+          },
+          {
+            "range": "300–400#",
+            "low": 350,
+            "price": 465,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "400–500#",
+            "low": 330,
+            "price": 420,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "500–600#",
+            "low": 310,
+            "price": 435,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "600–700#",
+            "low": 295,
+            "price": 375,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "700–800#",
+            "low": 265,
+            "price": 325,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "800–900#",
+            "low": 230,
+            "price": 282.5,
+            "types": [
+              "beef"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "300–400#",
+            "low": 330,
+            "price": 445,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "400–500#",
+            "low": 305,
+            "price": 415,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "500–600#",
+            "low": 305,
+            "price": 375,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "600–700#",
+            "low": 265,
+            "price": 330,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "700–800#",
+            "low": 240,
+            "price": 320,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "800–900#",
+            "low": 210,
+            "price": 290,
+            "types": [
+              "beef"
+            ],
+            "label": "heifers"
+          }
+        ],
+        "repSales": null,
+        "hogs": null,
+        "liteTestNote": null
+      },
+      {
         "day": "Wednesday",
         "date": "2026-12-02",
         "slaughter": {
@@ -1566,167 +1715,9 @@
         "repSales": null,
         "hogs": null,
         "liteTestNote": null
-      },
-      {
-        "day": "Monday",
-        "date": "2026-11-30",
-        "slaughter": {
-          "beef": {
-            "low": 195,
-            "high": 217.5
-          },
-          "crossbred": null,
-          "holstein": {
-            "low": 180,
-            "high": 190
-          }
-        },
-        "feeder": {
-          "beef": {
-            "low": 282.5,
-            "high": 465
-          },
-          "crossbred": null,
-          "holstein": {
-            "low": 250,
-            "high": 250
-          },
-          "liteTest": false
-        },
-        "feederWeights": [
-          {
-            "range": "110–145#",
-            "low": 220,
-            "price": 310,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "400–800#",
-            "low": 200,
-            "price": 250,
-            "types": [
-              "holstein"
-            ],
-            "label": "hol"
-          },
-          {
-            "range": "300–400#",
-            "low": 350,
-            "price": 465,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "400–500#",
-            "low": 330,
-            "price": 420,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "500–600#",
-            "low": 310,
-            "price": 435,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "600–700#",
-            "low": 295,
-            "price": 375,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "700–800#",
-            "low": 265,
-            "price": 325,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "800–900#",
-            "low": 230,
-            "price": 282.5,
-            "types": [
-              "beef"
-            ],
-            "label": "steers"
-          },
-          {
-            "range": "300–400#",
-            "low": 330,
-            "price": 445,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          },
-          {
-            "range": "400–500#",
-            "low": 305,
-            "price": 415,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          },
-          {
-            "range": "500–600#",
-            "low": 305,
-            "price": 375,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          },
-          {
-            "range": "600–700#",
-            "low": 265,
-            "price": 330,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          },
-          {
-            "range": "700–800#",
-            "low": 240,
-            "price": 320,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          },
-          {
-            "range": "800–900#",
-            "low": 210,
-            "price": 290,
-            "types": [
-              "beef"
-            ],
-            "label": "heifers"
-          }
-        ],
-        "repSales": null,
-        "hogs": null,
-        "liteTestNote": null
       }
     ],
-    "trend": "up",
+    "trend": "down",
     "source": "scraped"
   },
   {
