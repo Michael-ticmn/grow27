@@ -2,8 +2,8 @@
   "id": "central",
   "name": "Central Livestock Association",
   "location": "Zumbrota MN",
-  "lastUpdated": "2026-12-08",
-  "lastSuccess": "2026-12-07",
+  "lastUpdated": "2026-12-14",
+  "lastSuccess": "2026-12-09",
   "history": [
     {
       "date": "2026-12-07",
@@ -242,6 +242,144 @@
           "feeder": 12,
           "bulls": 7,
           "cows": 0
+        }
+      },
+      "hogs": null,
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-02",
+      "slaughter": {
+        "beef": {
+          "low": 210,
+          "high": 222.5
+        },
+        "crossbred": {
+          "low": 200,
+          "high": 220
+        },
+        "holstein": {
+          "low": 190,
+          "high": 211
+        }
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "feederWeights": [],
+      "saleDay": "Wednesday",
+      "liteTestNote": null,
+      "repSales": {
+        "finishWeightAvgs": [
+          {
+            "range": "1300-1399 lbs",
+            "type": "beef",
+            "avgPrice": 210,
+            "head": 5
+          },
+          {
+            "range": "1400-1499 lbs",
+            "type": "holstein",
+            "avgPrice": 192.25,
+            "head": 6
+          },
+          {
+            "range": "1600-1699 lbs",
+            "type": "holstein",
+            "avgPrice": 190.3,
+            "head": 5
+          },
+          {
+            "range": "1700-1799 lbs",
+            "type": "holstein",
+            "avgPrice": 195.5,
+            "head": 6
+          },
+          {
+            "range": "1800-1899 lbs",
+            "type": "holstein",
+            "avgPrice": 193,
+            "head": 2
+          }
+        ],
+        "feederWeightAvgs": [],
+        "bullsWeightAvgs": [
+          {
+            "range": "1800-1899 lbs",
+            "avgPrice": 152.5,
+            "head": 2
+          },
+          {
+            "range": "1900-1999 lbs",
+            "avgPrice": 174,
+            "head": 1
+          },
+          {
+            "range": "2000-2099 lbs",
+            "avgPrice": 159,
+            "head": 1
+          },
+          {
+            "range": "2100-2199 lbs",
+            "avgPrice": 174,
+            "head": 1
+          },
+          {
+            "range": "2200-2299 lbs",
+            "avgPrice": 165.5,
+            "head": 2
+          },
+          {
+            "range": "2300-2399 lbs",
+            "avgPrice": 154,
+            "head": 1
+          }
+        ],
+        "cowsWeightAvgs": [
+          {
+            "range": "900-999 lbs",
+            "avgPrice": 127.5,
+            "head": 1
+          },
+          {
+            "range": "1400-1499 lbs",
+            "avgPrice": 106,
+            "head": 1
+          },
+          {
+            "range": "1500-1599 lbs",
+            "avgPrice": 126,
+            "head": 3
+          },
+          {
+            "range": "1600-1699 lbs",
+            "avgPrice": 120,
+            "head": 2
+          },
+          {
+            "range": "1700-1799 lbs",
+            "avgPrice": 113,
+            "head": 2
+          },
+          {
+            "range": "2000-2099 lbs",
+            "avgPrice": 130,
+            "head": 1
+          },
+          {
+            "range": "mixed wt",
+            "avgPrice": 128,
+            "head": 2
+          }
+        ],
+        "headCount": {
+          "finished": 24,
+          "feeder": 0,
+          "bulls": 8,
+          "cows": 12
         }
       },
       "hogs": null,
@@ -15121,19 +15259,19 @@
       "source": "scraped"
     },
     {
-      "date": "2026-12-02",
+      "date": "2026-12-09",
       "slaughter": {
         "beef": {
-          "low": 210,
-          "high": 222.5
+          "low": 195,
+          "high": 214.75
         },
         "crossbred": {
-          "low": 200,
-          "high": 220
+          "low": 190,
+          "high": 213.85
         },
         "holstein": {
-          "low": 190,
-          "high": 211
+          "low": 184,
+          "high": 196
         }
       },
       "feeder": {
@@ -15148,111 +15286,123 @@
       "repSales": {
         "finishWeightAvgs": [
           {
-            "range": "1300-1399 lbs",
-            "type": "beef",
-            "avgPrice": 210,
+            "range": "1200-1299 lbs",
+            "type": "crossbred",
+            "avgPrice": 207.5,
             "head": 5
           },
           {
+            "range": "1200-1299 lbs",
+            "type": "beef",
+            "avgPrice": 195,
+            "head": 1
+          },
+          {
             "range": "1400-1499 lbs",
-            "type": "holstein",
-            "avgPrice": 192.25,
+            "type": "beef",
+            "avgPrice": 192.33,
             "head": 6
+          },
+          {
+            "range": "1500-1599 lbs",
+            "type": "beef",
+            "avgPrice": 198,
+            "head": 2
+          },
+          {
+            "range": "1500-1599 lbs",
+            "type": "holstein",
+            "avgPrice": 184,
+            "head": 2
           },
           {
             "range": "1600-1699 lbs",
             "type": "holstein",
-            "avgPrice": 190.3,
-            "head": 5
+            "avgPrice": 185.25,
+            "head": 9
           },
           {
             "range": "1700-1799 lbs",
-            "type": "holstein",
-            "avgPrice": 195.5,
-            "head": 6
-          },
-          {
-            "range": "1800-1899 lbs",
-            "type": "holstein",
-            "avgPrice": 193,
-            "head": 2
+            "type": "beef",
+            "avgPrice": 191,
+            "head": 1
           }
         ],
         "feederWeightAvgs": [],
         "bullsWeightAvgs": [
           {
-            "range": "1800-1899 lbs",
-            "avgPrice": 152.5,
-            "head": 2
+            "range": "1500-1599 lbs",
+            "avgPrice": 169,
+            "head": 1
+          },
+          {
+            "range": "1600-1699 lbs",
+            "avgPrice": 156,
+            "head": 1
           },
           {
             "range": "1900-1999 lbs",
-            "avgPrice": 174,
+            "avgPrice": 161,
             "head": 1
           },
           {
             "range": "2000-2099 lbs",
-            "avgPrice": 159,
-            "head": 1
-          },
-          {
-            "range": "2100-2199 lbs",
-            "avgPrice": 174,
-            "head": 1
-          },
-          {
-            "range": "2200-2299 lbs",
-            "avgPrice": 165.5,
-            "head": 2
-          },
-          {
-            "range": "2300-2399 lbs",
-            "avgPrice": 154,
-            "head": 1
+            "avgPrice": 158.33,
+            "head": 3
           }
         ],
         "cowsWeightAvgs": [
           {
-            "range": "900-999 lbs",
-            "avgPrice": 127.5,
-            "head": 1
+            "range": "1100-1199 lbs",
+            "avgPrice": 136,
+            "head": 2
           },
           {
-            "range": "1400-1499 lbs",
-            "avgPrice": 106,
-            "head": 1
-          },
-          {
-            "range": "1500-1599 lbs",
-            "avgPrice": 126,
+            "range": "1300-1399 lbs",
+            "avgPrice": 121,
             "head": 3
           },
           {
-            "range": "1600-1699 lbs",
-            "avgPrice": 120,
+            "range": "1400-1499 lbs",
+            "avgPrice": 104.5,
             "head": 2
+          },
+          {
+            "range": "1600-1699 lbs",
+            "avgPrice": 115,
+            "head": 3
           },
           {
             "range": "1700-1799 lbs",
-            "avgPrice": 113,
+            "avgPrice": 109,
+            "head": 1
+          },
+          {
+            "range": "1800-1899 lbs",
+            "avgPrice": 112.5,
             "head": 2
           },
           {
+            "range": "1900-1999 lbs",
+            "avgPrice": 120,
+            "head": 1
+          },
+          {
             "range": "2000-2099 lbs",
-            "avgPrice": 130,
+            "avgPrice": 110,
             "head": 1
           },
           {
             "range": "mixed wt",
-            "avgPrice": 128,
-            "head": 2
+            "avgPrice": 144,
+            "head": 1
           }
         ],
         "headCount": {
-          "finished": 24,
+          "finished": 26,
           "feeder": 0,
-          "bulls": 8,
-          "cows": 12
+          "bulls": 6,
+          "cows": 16
         }
       },
       "hogs": null,
