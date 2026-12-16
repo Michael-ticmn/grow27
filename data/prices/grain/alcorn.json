@@ -1,8 +1,8 @@
 {
   "id": "alcorn",
   "name": "Al-Corn Clean Fuel",
-  "lastUpdated": "2026-12-15",
-  "lastSuccess": "2026-12-15",
+  "lastUpdated": "2026-12-16",
+  "lastSuccess": "2026-12-16",
   "history": [
     {
       "date": "2026-03-26",
@@ -17836,6 +17836,82 @@
               "futuresMonth": "Jul27",
               "cbot": "4.6200",
               "change": "0.0075"
+            }
+          ]
+        }
+      },
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-16",
+      "scrapedAt": "2026-12-16T04:37:32.164Z",
+      "locations": {
+        "claremont": {
+          "name": "Al-Corn",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 4.04,
+              "basis": -0.38,
+              "futuresMonth": "Mar27",
+              "cbot": "4.4225",
+              "change": "-0.0150"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 4.06,
+              "basis": -0.36,
+              "futuresMonth": "Mar27",
+              "cbot": "4.4225",
+              "change": "-0.0150"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 4.06,
+              "basis": -0.36,
+              "futuresMonth": "Mar27",
+              "cbot": "4.4225",
+              "change": "-0.0150"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 4.07,
+              "basis": -0.35,
+              "futuresMonth": "Mar27",
+              "cbot": "4.4225",
+              "change": "-0.0150"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.14,
+              "basis": -0.37,
+              "futuresMonth": "May27",
+              "cbot": "4.5150",
+              "change": "-0.0125"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.14,
+              "basis": -0.37,
+              "futuresMonth": "May27",
+              "cbot": "4.5150",
+              "change": "-0.0125"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.21,
+              "basis": -0.37,
+              "futuresMonth": "Jul27",
+              "cbot": "4.5850",
+              "change": "-0.0150"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.21,
+              "basis": -0.37,
+              "futuresMonth": "Jul27",
+              "cbot": "4.5850",
+              "change": "-0.0150"
             }
           ]
         }
