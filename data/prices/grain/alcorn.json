@@ -17920,79 +17920,10 @@
     },
     {
       "date": "2026-12-17",
-      "scrapedAt": "2026-12-17T16:10:55.209Z",
-      "locations": {
-        "claremont": {
-          "name": "Al-Corn",
-          "corn": [
-            {
-              "delivery": "Dec26",
-              "cash": 4,
-              "basis": -0.36,
-              "futuresMonth": "Mar27",
-              "cbot": "4.3625",
-              "change": "-0.0150"
-            },
-            {
-              "delivery": "Jan27",
-              "cash": 4,
-              "basis": -0.36,
-              "futuresMonth": "Mar27",
-              "cbot": "4.3625",
-              "change": "-0.0150"
-            },
-            {
-              "delivery": "Feb27",
-              "cash": 4,
-              "basis": -0.36,
-              "futuresMonth": "Mar27",
-              "cbot": "4.3625",
-              "change": "-0.0150"
-            },
-            {
-              "delivery": "Mar27",
-              "cash": 4.01,
-              "basis": -0.35,
-              "futuresMonth": "Mar27",
-              "cbot": "4.3625",
-              "change": "-0.0150"
-            },
-            {
-              "delivery": "Apr27",
-              "cash": 4.1,
-              "basis": -0.35,
-              "futuresMonth": "May27",
-              "cbot": "4.4550",
-              "change": "-0.0125"
-            },
-            {
-              "delivery": "May27",
-              "cash": 4.1,
-              "basis": -0.35,
-              "futuresMonth": "May27",
-              "cbot": "4.4550",
-              "change": "-0.0125"
-            },
-            {
-              "delivery": "Jun27",
-              "cash": 4.18,
-              "basis": -0.35,
-              "futuresMonth": "Jul27",
-              "cbot": "4.5325",
-              "change": "-0.0125"
-            },
-            {
-              "delivery": "Jul27",
-              "cash": 4.18,
-              "basis": -0.35,
-              "futuresMonth": "Jul27",
-              "cbot": "4.5325",
-              "change": "-0.0125"
-            }
-          ]
-        }
-      },
-      "source": "scraped"
+      "scrapedAt": "2026-12-17T17:46:52.875Z",
+      "locations": {},
+      "source": "fetch_failed",
+      "error": "Waiting for selector `table.cih-table` failed: Waiting failed: 15000ms exceeded"
     }
   ]
 }
