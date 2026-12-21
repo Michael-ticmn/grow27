@@ -2,7 +2,7 @@
   "id": "lanesboro",
   "name": "Lanesboro Sales Commission",
   "location": "Lanesboro MN",
-  "lastUpdated": "2026-12-20",
+  "lastUpdated": "2026-12-21",
   "lastSuccess": "2026-12-16",
   "history": [
     {
@@ -121,6 +121,78 @@
           "cows": 4
         }
       },
+      "hogs": null,
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-11",
+      "slaughter": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null
+      },
+      "feeder": {
+        "beef": {
+          "low": 242,
+          "high": 312
+        },
+        "crossbred": null,
+        "holstein": {
+          "low": 225,
+          "high": 255
+        },
+        "liteTest": false
+      },
+      "feederWeights": [
+        {
+          "range": "300–500#",
+          "low": 312,
+          "price": 312,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "500–700#",
+          "low": 260,
+          "price": 260,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "700–900#",
+          "low": 242,
+          "price": 242,
+          "types": [
+            "beef"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "400–600#",
+          "low": 255,
+          "price": 255,
+          "types": [
+            "holstein"
+          ],
+          "sex": "steer"
+        },
+        {
+          "range": "600–1000#",
+          "low": 225,
+          "price": 225,
+          "types": [
+            "holstein"
+          ],
+          "sex": "steer"
+        }
+      ],
+      "saleDay": "Friday",
+      "liteTestNote": null,
+      "repSales": null,
       "hogs": null,
       "source": "scraped"
     },
@@ -9829,76 +9901,25 @@
       "source": "scraped"
     },
     {
-      "date": "2026-12-11",
+      "date": "2026-12-21",
       "slaughter": {
         "beef": null,
         "crossbred": null,
         "holstein": null
       },
       "feeder": {
-        "beef": {
-          "low": 242,
-          "high": 312
-        },
+        "beef": null,
         "crossbred": null,
-        "holstein": {
-          "low": 225,
-          "high": 255
-        },
+        "holstein": null,
         "liteTest": false
       },
-      "feederWeights": [
-        {
-          "range": "300–500#",
-          "low": 312,
-          "price": 312,
-          "types": [
-            "beef"
-          ],
-          "sex": "steer"
-        },
-        {
-          "range": "500–700#",
-          "low": 260,
-          "price": 260,
-          "types": [
-            "beef"
-          ],
-          "sex": "steer"
-        },
-        {
-          "range": "700–900#",
-          "low": 242,
-          "price": 242,
-          "types": [
-            "beef"
-          ],
-          "sex": "steer"
-        },
-        {
-          "range": "400–600#",
-          "low": 255,
-          "price": 255,
-          "types": [
-            "holstein"
-          ],
-          "sex": "steer"
-        },
-        {
-          "range": "600–1000#",
-          "low": 225,
-          "price": 225,
-          "types": [
-            "holstein"
-          ],
-          "sex": "steer"
-        }
-      ],
+      "feederWeights": [],
       "saleDay": "Friday",
       "liteTestNote": null,
       "repSales": null,
       "hogs": null,
-      "source": "scraped"
+      "source": "fetch_failed",
+      "error": "no usable prices parsed from HTML"
     }
   ]
 }
