@@ -1,8 +1,8 @@
 {
   "id": "crystalvalley",
   "name": "Crystal Valley Cooperative",
-  "lastUpdated": "2026-12-24",
-  "lastSuccess": "2026-12-24",
+  "lastUpdated": "2026-12-25",
+  "lastSuccess": "2026-12-25",
   "history": [
     {
       "date": "2026-03-26",
@@ -173508,6 +173508,803 @@
               "basis": -0.85,
               "change": "-.025",
               "cbot": "12.26"
+            }
+          ]
+        }
+      },
+      "source": "scraped"
+    },
+    {
+      "date": "2026-12-25",
+      "scrapedAt": "2026-12-25T09:40:32.781Z",
+      "locations": {
+        "hope": {
+          "name": "Hope",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 4.03,
+              "futuresMonth": "@CH27",
+              "basis": -0.43,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 4.06,
+              "futuresMonth": "@CH27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 4.1,
+              "futuresMonth": "@CH27",
+              "basis": -0.36,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 4.1,
+              "futuresMonth": "@CH27",
+              "basis": -0.36,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.17,
+              "futuresMonth": "@CK27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.17,
+              "futuresMonth": "@CK27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.26,
+              "futuresMonth": "@CN27",
+              "basis": -0.4,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.28,
+              "futuresMonth": "@CN27",
+              "basis": -0.38,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 4.29,
+              "futuresMonth": "@CZ27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.84"
+            }
+          ],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.03,
+              "futuresMonth": "@SF27",
+              "basis": -0.75,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.08,
+              "futuresMonth": "@SF27",
+              "basis": -0.7,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 11.96,
+              "futuresMonth": "@SH27",
+              "basis": -0.8,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 11.94,
+              "futuresMonth": "@SH27",
+              "basis": -0.82,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 11.97,
+              "futuresMonth": "@SK27",
+              "basis": -0.85,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 11.97,
+              "futuresMonth": "@SK27",
+              "basis": -0.85,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.02,
+              "futuresMonth": "@SN27",
+              "basis": -0.85,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.39,
+              "futuresMonth": "@SX27",
+              "basis": -0.85,
+              "change": "-.0475",
+              "cbot": "12.24"
+            }
+          ]
+        },
+        "jackson": {
+          "name": "Jackson",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 3.97,
+              "futuresMonth": "@CK27",
+              "basis": -0.6,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "May27",
+              "cash": 3.97,
+              "futuresMonth": "@CK27",
+              "basis": -0.6,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.06,
+              "futuresMonth": "@CN27",
+              "basis": -0.6,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.06,
+              "futuresMonth": "@CN27",
+              "basis": -0.6,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 4.24,
+              "futuresMonth": "@CZ27",
+              "basis": -0.6,
+              "change": "-.01",
+              "cbot": "4.84"
+            }
+          ],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.08,
+              "futuresMonth": "@SF27",
+              "basis": -0.7,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.13,
+              "futuresMonth": "@SF27",
+              "basis": -0.65,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.01,
+              "futuresMonth": "@SH27",
+              "basis": -0.75,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.06,
+              "futuresMonth": "@SH27",
+              "basis": -0.7,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.07,
+              "futuresMonth": "@SK27",
+              "basis": -0.75,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.12,
+              "futuresMonth": "@SK27",
+              "basis": -0.7,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.12,
+              "futuresMonth": "@SN27",
+              "basis": -0.75,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.39,
+              "futuresMonth": "@SX27",
+              "basis": -0.85,
+              "change": "-.0475",
+              "cbot": "12.24"
+            }
+          ]
+        },
+        "la-salle": {
+          "name": "La Salle",
+          "corn": [],
+          "beans": []
+        },
+        "lake-crystal": {
+          "name": "Lake Crystal",
+          "corn": [],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.2,
+              "futuresMonth": "@SF27",
+              "basis": -0.58,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.25,
+              "futuresMonth": "@SF27",
+              "basis": -0.53,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.13,
+              "futuresMonth": "@SH27",
+              "basis": -0.63,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.16,
+              "futuresMonth": "@SH27",
+              "basis": -0.6,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.14,
+              "futuresMonth": "@SK27",
+              "basis": -0.68,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.14,
+              "futuresMonth": "@SK27",
+              "basis": -0.68,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.19,
+              "futuresMonth": "@SN27",
+              "basis": -0.68,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.44,
+              "futuresMonth": "@SX27",
+              "basis": -0.8,
+              "change": "-.0475",
+              "cbot": "12.24"
+            }
+          ]
+        },
+        "madelia": {
+          "name": "Madelia",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 4.06,
+              "futuresMonth": "@CH27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 4.08,
+              "futuresMonth": "@CH27",
+              "basis": -0.38,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 4.12,
+              "futuresMonth": "@CH27",
+              "basis": -0.34,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 4.12,
+              "futuresMonth": "@CH27",
+              "basis": -0.34,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.17,
+              "futuresMonth": "@CK27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.2,
+              "futuresMonth": "@CK27",
+              "basis": -0.37,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.26,
+              "futuresMonth": "@CN27",
+              "basis": -0.4,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.29,
+              "futuresMonth": "@CN27",
+              "basis": -0.37,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 4.29,
+              "futuresMonth": "@CZ27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.84"
+            }
+          ],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.16,
+              "futuresMonth": "@SF27",
+              "basis": -0.62,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.21,
+              "futuresMonth": "@SF27",
+              "basis": -0.57,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.09,
+              "futuresMonth": "@SH27",
+              "basis": -0.67,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.09,
+              "futuresMonth": "@SH27",
+              "basis": -0.67,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.1,
+              "futuresMonth": "@SK27",
+              "basis": -0.72,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.1,
+              "futuresMonth": "@SK27",
+              "basis": -0.72,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.15,
+              "futuresMonth": "@SN27",
+              "basis": -0.72,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.39,
+              "futuresMonth": "@SX27",
+              "basis": -0.85,
+              "change": "-.0475",
+              "cbot": "12.24"
+            }
+          ]
+        },
+        "trimont": {
+          "name": "Trimont",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 4.11,
+              "futuresMonth": "@CH27",
+              "basis": -0.35,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 4.06,
+              "futuresMonth": "@CH27",
+              "basis": -0.4,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 3.91,
+              "futuresMonth": "@CH27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.02,
+              "futuresMonth": "@CK27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.02,
+              "futuresMonth": "@CK27",
+              "basis": -0.55,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.11,
+              "futuresMonth": "@CN27",
+              "basis": -0.55,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.11,
+              "futuresMonth": "@CN27",
+              "basis": -0.55,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 4.24,
+              "futuresMonth": "@CZ27",
+              "basis": -0.6,
+              "change": "-.01",
+              "cbot": "4.84"
+            }
+          ],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.12,
+              "futuresMonth": "@SF27",
+              "basis": -0.66,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.17,
+              "futuresMonth": "@SF27",
+              "basis": -0.61,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.05,
+              "futuresMonth": "@SH27",
+              "basis": -0.71,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.05,
+              "futuresMonth": "@SH27",
+              "basis": -0.71,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.11,
+              "futuresMonth": "@SK27",
+              "basis": -0.71,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.11,
+              "futuresMonth": "@SK27",
+              "basis": -0.71,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.12,
+              "futuresMonth": "@SN27",
+              "basis": -0.75,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.39,
+              "futuresMonth": "@SX27",
+              "basis": -0.85,
+              "change": "-.0475",
+              "cbot": "12.24"
+            }
+          ]
+        },
+        "vernon-center": {
+          "name": "Vernon Center",
+          "corn": [
+            {
+              "delivery": "Dec26",
+              "cash": 4.04,
+              "futuresMonth": "@CH27",
+              "basis": -0.42,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 3.98,
+              "futuresMonth": "@CH27",
+              "basis": -0.48,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 3.97,
+              "futuresMonth": "@CH27",
+              "basis": -0.49,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 3.97,
+              "futuresMonth": "@CH27",
+              "basis": -0.49,
+              "change": "-.01",
+              "cbot": "4.46"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.05,
+              "futuresMonth": "@CK27",
+              "basis": -0.52,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.05,
+              "futuresMonth": "@CK27",
+              "basis": -0.52,
+              "change": "-.01",
+              "cbot": "4.57"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.14,
+              "futuresMonth": "@CN27",
+              "basis": -0.52,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.14,
+              "futuresMonth": "@CN27",
+              "basis": -0.52,
+              "change": "-.0125",
+              "cbot": "4.66"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 4.24,
+              "futuresMonth": "@CZ27",
+              "basis": -0.6,
+              "change": "-.01",
+              "cbot": "4.84"
+            }
+          ],
+          "beans": [
+            {
+              "delivery": "Dec26",
+              "cash": 12.13,
+              "futuresMonth": "@SF27",
+              "basis": -0.65,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Jan27",
+              "cash": 12.18,
+              "futuresMonth": "@SF27",
+              "basis": -0.6,
+              "change": "-.065",
+              "cbot": "12.78"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 12.06,
+              "futuresMonth": "@SH27",
+              "basis": -0.7,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 12.06,
+              "futuresMonth": "@SH27",
+              "basis": -0.7,
+              "change": "-.0825",
+              "cbot": "12.76"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 12.07,
+              "futuresMonth": "@SK27",
+              "basis": -0.75,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "May27",
+              "cash": 12.07,
+              "futuresMonth": "@SK27",
+              "basis": -0.75,
+              "change": "-.0775",
+              "cbot": "12.82"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 12.12,
+              "futuresMonth": "@SN27",
+              "basis": -0.75,
+              "change": "-.07",
+              "cbot": "12.87"
+            },
+            {
+              "delivery": "Oct27",
+              "cash": 11.39,
+              "futuresMonth": "@SX27",
+              "basis": -0.85,
+              "change": "-.0475",
+              "cbot": "12.24"
             }
           ]
         }
