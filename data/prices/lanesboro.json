@@ -2,9 +2,30 @@
   "id": "lanesboro",
   "name": "Lanesboro Sales Commission",
   "location": "Lanesboro MN",
-  "lastUpdated": "2026-12-24",
+  "lastUpdated": "2026-12-25",
   "lastSuccess": "2026-12-16",
   "history": [
+    {
+      "date": "2026-12-24",
+      "slaughter": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "feederWeights": [],
+      "saleDay": "Friday",
+      "liteTestNote": null,
+      "repSales": null,
+      "hogs": null,
+      "source": "fetch_failed",
+      "error": "no usable prices parsed from HTML"
+    },
     {
       "date": "2026-12-23",
       "slaughter": {
@@ -9964,7 +9985,7 @@
       "source": "scraped"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "slaughter": {
         "beef": null,
         "crossbred": null,
