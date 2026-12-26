@@ -20,7 +20,8 @@ const { normalizePrice } = require('../scrape-barns');
 function extractH5Sequence($) {
   const nodes = [];
   $('h5').each((_, el) => {
-    const text = $(el).text().trim();
+    // Friday prices carry a unit since 2026-12-18 ("425.00 CWT"); keep just the number
+    const text = $(el).text().trim().replace(/^(\d+\.\d{2})\s*CWT$/i, '$1');
     if (text) nodes.push(text);
   });
   return nodes;
