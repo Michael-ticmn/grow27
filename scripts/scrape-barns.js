@@ -404,6 +404,8 @@ function mergeRepSales(slaughterRep, feederRep) {
   };
 }
 
+const FEEDER_WINDOW_DAYS = 30;
+
 function buildIndexRow(barnData, id, name, location) {
   const scraped = [...barnData.history]
     .filter(e => e.source === 'scraped' || e.source === 'calculated')
@@ -412,12 +414,17 @@ function buildIndexRow(barnData, id, name, location) {
   // Pick best entry for each category independently (most recent with data)
   const slaughterEntry = scraped.find(e => e.slaughter && Object.values(e.slaughter).some(v => v != null));
   // Feeder: prefer the entry with the most feeder weight brackets (the real "feeder sale"),
-  // not just the most recent entry that happens to have a few feeders
+  // not just the most recent entry that happens to have a few feeders. Only sales within
+  // FEEDER_WINDOW_DAYS of the barn's newest priced feeder sale compete, so an old big sale
+  // can't outrank current prices.
   const feederCandidates = scraped.filter(e =>
-    (e.feeder && Object.values(e.feeder).some(v => v != null && v !== false))
+    (e.feeder && Object.entries(e.feeder).some(([k, v]) => k !== 'liteTest' && v != null))
     || (e.feederWeights && e.feederWeights.length > 0)
   );
-  const feederEntry = feederCandidates.sort((a, b) =>
+  const newestFeeder = feederCandidates[0]?.date; // scraped is sorted newest first
+  const feederEntry = feederCandidates.filter(e =>
+    (new Date(newestFeeder) - new Date(e.date)) / 86400000 <= FEEDER_WINDOW_DAYS
+  ).sort((a, b) =>
     (b.feederWeights?.length || 0) - (a.feederWeights?.length || 0)
     || b.date.localeCompare(a.date)
   )[0] || null;
