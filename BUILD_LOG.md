@@ -4,6 +4,23 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## v1.185 (2026-12-29T05:01Z)
+
+### CFS Towns, Cash Prices, Basis for Cash-Only Buyers, robots.txt
+
+- **CFS (`scripts/grain/cfs.js`):** the reader took prices from the page before the site had answered for the town it picked, so towns got each other's prices. On Dec 28, 2026 seven of 13 towns were wrong, including St. James, Kenyon and Northfield, which the app shows. It now waits for the site's own reply for that town. CFS history saved before this fix can't be trusted.
+- **Cash prices (`js/markets.js`):** the cash table, best-price line and cattle corn card now show the price each buyer posted. They used to add the basis to the nearby futures, which was up to 38 cents off for December 2027. A bid without a basis no longer keeps the previous month's basis, and a delivery month change applies to every buyer.
+- **Basis for Jennie-O and POET (`scripts/scrape-grain.js`):** worked out from what other elevators quote for the same delivery month, blank when nobody does. It used one contract for every month and read it from Yahoo, whose robots.txt disallows every bot.
+- **Impossible bids** (such as -$28.38 corn) are dropped, and a failed later run no longer replaces the morning's good prices.
+- **robots.txt checker:** a refused or unreachable robots.txt keeps the last real answer for 30 days, then blocks. It used to count as permission. Minnesota Valley Grain stays blocked. Also checks the second address some readers use.
+- **About page:** Minnesota Valley Grain is "Not read", Jennie-O has 3 towns.
+
+- **Daily futures job turned off:** `Scrape Futures History` read Yahoo. The workflow is disabled on GitHub and the watchdog and the push tests no longer start it. `futures-history.json` stops at Dec 28, 2026, so the futures charts do too.
+
+**Still open:** the live futures cards still read Yahoo from the visitor's browser.
+
+---
+
 ## v1.184 (2026-12-29T04:15Z)
 
 ### Lewiston and Pipestone Added, Sleepy Eye Back, Hidden Steer Rows Fixed

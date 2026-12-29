@@ -3,6 +3,7 @@
     "id": "cfs",
     "name": "Central Farm Service",
     "url": "https://www.cfscoop.com/products-services/grain/cash-bids",
+    "alsoReads": ["https://www.cfscoop.com/DtnCashbidWidget/GetFullDetails"],
     "locations": [
       { "name": "St. James" },
       { "name": "Randolph" },
@@ -35,6 +36,7 @@
     "id": "agp",
     "name": "Ag Partners",
     "url": "https://agpartners.net/markets-cashbids/",
+    "alsoReads": ["https://api.dtn.com/markets/sites/e0172401/cash-bids"],
     "locations": [
       { "name": "Red Wing Grain LLC" },
       { "name": "Goodhue" },
@@ -78,6 +80,7 @@
     "id": "newvision",
     "name": "New Vision Cooperative",
     "url": "https://newvision.coop/current-grain-prices/?format=grid&groupby=location&setLocation=&commodity=",
+    "alsoReads": ["https://newvision.agricharts.com/inc/cashbids/cashbids-js.php?filter=location"],
     "locations": [
       { "slug": "adm-mankato", "name": "ADM Mankato", "note": "ADM gap — no dedicated ADM parser. New Vision is only source." },
       { "slug": "adrian", "name": "Adrian" },
@@ -108,6 +111,7 @@
     "id": "crystalvalley",
     "name": "Crystal Valley Cooperative",
     "url": "https://crystalvalley.coop/grain/",
+    "alsoReads": ["https://crystalvalley.coop/wp-json/cv/v1/bids"],
     "locations": [
       { "slug": "hope", "name": "Hope", "apiSlug": "hope" },
       { "slug": "jackson", "name": "Jackson", "apiSlug": "jackson" },

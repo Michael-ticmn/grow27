@@ -67,14 +67,14 @@ Claude edits files directly in the local repo. Michael validates locally before 
 - `data/prices/<id>.json` — per-barn history, no limit (all scrape dates kept)
 - `data/prices/index.json` — latest snapshot, one entry per barn (what the PWA reads)
 - `scripts/scrape-barns.js` — **orchestrator**. Loops barns, fetches pages via Puppeteer, delegates parsing to barn-specific modules, writes output. Exports shared helpers (`normalizePrice`, `extractLinePrice`, regex constants) for barn parsers.
-- `scripts/barns/<id>.js` — barn-specific parser module. Exports `parse({ id, browser, html, $ })` returning `{ slaughter, feeder, feederWeights, repSales, ... }`. Currently: `central.js` (OCR + rep sales), `lanesboro.js` (plain HTML), `rockcreek.js` (PDF), `sleepyeye.js` (Google Sheets CSV).
+- `scripts/barns/<id>.js` — barn-specific parser module. Exports `parse({ id, browser, html, $ })` returning `{ slaughter, feeder, feederWeights, repSales, ... }`. Currently: `central.js` (OCR + rep sales), `lanesboro.js` (plain HTML), `rockcreek.js` (PDF), `sleepyeye.js` (Google Sheets CSV), `pipestone.js` (HTML lot lists), `lewiston.js` (HTML tables).
 - `scripts/barns/_default.js` — fallback parser for barns without custom logic (returns `pending`).
 - `.github/workflows/scrape-barns.yml` — runs on `main`, triggers daily 4am CT + 7am CT backup (`0 10,12 * * *`) and via `workflow_dispatch`. Commits price files directly to `main`.
-- `.github/workflows/test-scrapers.yml` — runs on `UserUpdates` push when `scripts/`, config, or workflow files change. Dry-run validation of all three scrapers (no commit). Also available via `workflow_dispatch`.
+- `.github/workflows/test-scrapers.yml` — runs on `UserUpdates` push when `scripts/`, config, or workflow files change. Dry run of the barn and grain scrapers (no commit). Also available via `workflow_dispatch`.
 
 **Adding a new barn parser:** Create `scripts/barns/<id>.js` matching the id in `barns-config.json`. Export `parse({ id, browser, html, $ })`. The orchestrator picks it up automatically — no changes to `scrape-barns.js` needed. **Also update the Data Sources section in the About page** (`index.html` → `#mod-about` → `#about-sources`).
 
-**Multiple sale days per barn:** Use a `reports` array in `barns-config.json` instead of a single `reportUrl`. Each entry has `{ "day": "Monday", "url": "..." }`. The orchestrator loops all reports, deduplicates history by `date + saleDay`, and the index includes a `saleDays` array with per-day data. Currently: Central has Monday (cattle) and Wednesday (cattle + hogs). Lanesboro has Wednesday (slaughter) and Friday (feeder).
+**Multiple sale days per barn:** Use a `reports` array in `barns-config.json` instead of a single `reportUrl`. Each entry has `{ "day": "Monday", "url": "..." }`. The orchestrator loops all reports, deduplicates history by `date + saleDay`, and the index includes a `saleDays` array with per-day data. Currently: Central has Monday (cattle), Wednesday (cattle + hogs) and Thursday (special feeder). Lanesboro has Wednesday (slaughter), Friday (feeder) and Special (feeder). Pipestone has Tuesday (slaughter) and Thursday (feeder).
 
 **Hog data:** Captured by `central.js` from the Wednesday cattle+hogs report and stored as `hogs: { marketHogs, sows, boars }` in history/index. Not displayed in the PWA yet — stored for future use.
 
@@ -87,7 +87,7 @@ Claude edits files directly in the local repo. Michael validates locally before 
 | `pending` | No `reportUrl` configured for this barn |
 | `directory` | Directory-only entry — no parser, no scraping. Shows in barn directory but not price table |
 
-**Staleness alerts:** `scripts/check-staleness.js` runs at the end of each scraper workflow. If any active source's `lastSuccess` exceeds its threshold (barns: 7 days, grain/futures: 3 days), the workflow exits 1 and GitHub sends a failure notification. Skips `pending` and `directory` entries.
+**Staleness alerts:** `scripts/check-staleness.js` runs at the end of each scraper workflow. If any active source's `lastSuccess` exceeds its threshold (barns: 7 days, grain: 3 days; per-source `staleDays` in the config overrides it), the workflow exits 1 and GitHub sends a failure notification. Skips `pending` and `directory` entries.
 
 **Discount schedule applied to beef baseline:**
 - Crossbred slaughter: −$9.50/cwt · feeder: −$3.80/cwt
@@ -104,7 +104,11 @@ Claude edits files directly in the local repo. Michael validates locally before 
 - `scripts/grain/_default.js` — fallback parser (returns `pending`).
 - `.github/workflows/scrape-grain.yml` — runs on `main`, triggers Mon–Fri 4am CT + 7am CT backup (`0 10,12 * * 1-5`) and via `workflow_dispatch`. Commits price files directly to `main`.
 
-**Currently configured:** CFS (Central Farm Service) — 13 locations across southern MN. Uses DTN Cashbid widget; parser selects each location from dropdown and reads `<table id="dtn-bids">`.
+**Currently configured:** CFS, AGP, CHS, Jennie-O, New Vision, Al-Corn, Crystal Valley and POET (table in `CURRENT_STATE.md`). MVG is configured but not read, because its robots.txt disallows it.
+
+**CFS:** 13 locations across southern MN on a DTN Cashbid widget. The parser picks each location and must wait for the site's own reply for that town before it reads `<table id="dtn-bids">`. Before v1.185 it didn't, so older CFS history has prices under the wrong towns.
+
+**robots.txt:** `scripts/robots-check.js` runs daily and writes `data/robots-log.json`. Sources it disallows are skipped. Read a new site's robots.txt before adding it. The daily futures job is disabled because Yahoo disallows every bot.
 
 **Adding a new grain source:** Create `scripts/grain/<id>.js` matching the id in `grain-config.json`. Export `parse({ id, config, browser })`. The orchestrator picks it up automatically. **Also update the Data Sources section in the About page** (`index.html` → `#mod-about` → `#about-sources`).
 

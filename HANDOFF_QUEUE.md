@@ -4,7 +4,24 @@ Decisions and open items for the next session to pick up.
 
 ---
 
-## Completed This Session (v1.181–v1.183)
+## Completed This Session (v1.184–v1.185)
+
+- [x] CFS towns no longer get each other's prices, the app shows the cash price each buyer posted, and the basis for Jennie-O and POET comes from other elevators' quotes (v1.185).
+- [x] Daily Yahoo futures job turned off, because Yahoo's robots.txt disallows every bot. The watchdog and the push tests no longer start it (v1.185).
+- [x] Lewiston and Pipestone added, Sleepy Eye back on, steer rows no longer hidden by heifer prices (v1.184).
+- [x] Rock Creek parser and history rebuilt, special feeder sales for Central and Lanesboro, Lanesboro bull and cow averages, feeder pick is the newest real sale (2026-12-29Z, no version bump).
+
+### Follow-ups from this session
+- [ ] **Lanesboro `staleDays: 14` is temporary.** Remove it from `barns-config.json` once the December 30, 2026 report is in.
+- [ ] **The live futures cards still read Yahoo from the visitor's browser.** They need a permitted source. The futures charts stop at 2026-12-28.
+- [ ] **CFS history saved before v1.185 can't be trusted** (prices under the wrong towns). It is still in `data/prices/grain/cfs.json`. Decide whether to drop it.
+- [ ] **The dairy Charts tab is blank.** `renderDairyCharts()` calls `genLabels()` and `genHistory()`, which don't exist.
+- [ ] **Feeder weight estimates are labeled "actual"** when the USDA table can't be loaded.
+- [ ] **Rock Creek representative sales** have not parsed since the report layout changed in April 2026.
+- [ ] **Not read yet:** Lewiston cow, bull and calf prices (the saved format has no place for them).
+- [ ] **Decide:** should a special feeder sale lead a barn's feeder prices for up to two weeks?
+
+## Completed Earlier (v1.181–v1.183)
 
 - [x] Soy margin calculator fixed (v1.183): soy value labels get `sv-` ids instead of colliding `cv-` ids, so `calcSoy()` no longer throws on load. This also turns on, for the first time since v1.53 (2026-03-23), the startup code after `js/app.js:159`: price auto-refresh (5/15 min), weather refresh (30 min) and service worker registration. Closes the top item of the prior PWA review referenced in the UX review item below.
 
@@ -63,10 +80,9 @@ Decisions and open items for the next session to pick up.
 - **Next:** run `workflow/verify-findings.js` (merge duplicates including the prior review, adversarially verify each finding, second-check every P1), then write the final classified list (P1/P2/P3 × flow/use/visual × type × effort × UserUpdates/dev lane) back into this file.
 - **Usage:** the find phase was heavy, about 4.8M subagent tokens in total: 2.6M in a first run that hit the plan limit while a concurrent desktop + PWA review session was also running, then 2.2M for the re-run. Start the verify run at the beginning of a fresh plan window, with no other heavy session running.
 
-### [ ] [FROM: Code] Basis + live CBOT pricing architecture — QUEUED 2026-03-25
-- **Task:** Refactor frontend to compute cash = CBOT futures + scraped basis (instead of using source's snapshot cash price)
-- **Why:** Scraped cash prices drift between scrapes as futures tick. Basis is stable (~1x/day change). Computing cash from live CBOT + basis gives real-time accuracy.
-- **Approach:** Scraper stores basis per elevator per delivery month. Frontend reads live futures. `cash = futures[basisMonth] + basis`.
+### [x] [FROM: Code] Basis + live CBOT pricing architecture — BUILT, THEN REPLACED in v1.185 (queued 2026-03-25)
+- The app computed cash = CBOT + basis, but added every basis to the nearby futures, which was up to 38 cents off for December 2027. It now shows the cash price each buyer posted.
+- **To bring it back:** it needs live futures for each delivery month from a source that permits it. Yahoo does not.
 
 ### [ ] [FROM: Code] Price history by location — QUEUED 2026-03-30
 - **Task:** Add history-by-location views to the PWA so users can see price trends over time per elevator/barn
@@ -86,8 +102,8 @@ Decisions and open items for the next session to pick up.
 - Central parser captures hog data (market hogs, sows, boars) from Wednesday reports. Stored but not displayed. Future build when needed.
 - **The stored values are wrong (found 2026-11-17Z).** Checked against the 2026-11-11 report: `marketHogs` null (report: colored 230-290# $55.00 to $65.00, white $40.00 to $52.00), `sows` = the Holstein slaughter range ($185.00 to $195.00, report: $40.00 to $43.00), `boars` = the market cow high ($119.00, report: up to $20.00 / $20.00 to $22.00). The same pattern appears every Wednesday back to at least 2026-10-14. Fix the parser and null or re-derive hog history before displaying hogs.
 
-### 2. Remaining barn parsers
-- Pipestone still returns `pending`. Does Pipestone publish online reports?
+### 2. Remaining barn parsers — DONE in v1.184
+- Pipestone and Lewiston are read. Blue Earth publishes no results online and stays directory only.
 
 ### 3. Herd / Fields / Finance modules
 - Herd: interactive teaser with pen view preview, recent buys/sales, early access signup. Static demo data only.
@@ -103,14 +119,17 @@ Decisions and open items for the next session to pick up.
 
 ## Known Issues
 
-### MVG and Sleepy Eye missing from production indexes (found 2026-10-05T21:12Z)
+### MVG and Sleepy Eye missing from production indexes (found 2026-10-05T21:12Z, mostly resolved 2026-12-29Z)
+- **Resolved:** Sleepy Eye was blocked by a bug in our robots.txt checker and has been read again since v1.184. MVG really is disallowed; the About page says "Not read" since v1.185.
+- **Still open:** the staleness check only looks at sources present in index.json (see "Why no alert fired" below).
 - origin/main `data/prices/grain/index.json` has no `mvg` entry and `data/prices/index.json` has no `sleepyeye` entry (checked at the 2026-10-05T19:00Z/19:10Z data commits). Both are configured in `data/*-config.json`, and the About page lists both as Active (MVG "3 locations").
 - Sleepy Eye has had no new data for six months: origin/main `data/prices/sleepyeye.json` was last written 2026-03-30T12:14Z and its newest sale is 2026-03-25. The cattle trend modal still opens for Sleepy Eye and plots the Mar 11 and Mar 25 sales as an "Increasing" trend (screenshot `cattle-trend-modal-01.png` in the UX review evidence).
 - **Why no alert fired:** `scripts/check-staleness.js:61` loops over the entries present in index.json; the config file is read only for `staleDays` overrides (lines 51-59). A configured source that disappears from the index entirely is never checked. Suggested fix: also iterate the config ids and flag any active (non-`pending`, non-`directory`) source missing from the index.
 - **Root cause:** robots.txt. origin/main `data/robots-log.json` marks both `mvg` and `sleepyeye` `"allowed": false, "reason": "disallowed by robots.txt"` (checked 2026-10-05T14:14Z), so the scrapers correctly skip them, and they then vanish silently. The concurrent PWA review (`C:\tmp\g27t\reviews\pwa-review-2026-10-05.md`, item 5) reports MVG `Disallow: /markets/` and docs.google.com `Disallow: /` since 2026-03-31 (that date is not re-verified here).
-- **Decision needed:** mark both `directory` (or remove them) and update the About page "Data Sources" table, since grow27 promises to respect robots.txt.
+- **Decided:** follow robots.txt always (Michael, 2026-12-28).
 
-### Barn feeder data: stale index entry and suspect Central Holstein history (found 2026-11-17Z)
+### Barn feeder data: stale index entry (FIXED 2026-12-29Z) and suspect Central Holstein history (found 2026-11-17Z)
+- **Fixed:** the feeder pick is now the newest sale with at least half as many weight brackets as the fullest sale in the last 30 days. The next bullet describes the old rule.
 - `buildIndexRow()` (`scripts/scrape-barns.js`) picks each barn's feeder entry as the one with the most weight brackets in all history, date only as a tie-break. Current `feederDate`: central 2026-10-26, lanesboro 2026-10-09, rockcreek 2026-08-31. The PWA labels it with that date and an age badge, but a newer sale only replaces it if it has at least as many brackets. Suggested: limit candidates to a recent window.
 - Central Monday `feeder.holstein` history before v1.178 (2026-08 to 2026-11-09: 320, 390, 230, 300, 255, 380, 245, 500, 420, 265, 110) may hold calf prices from the bug fixed in v1.178. Not verified against the old reports.
 - OCR misses some feeder "up to" values (2026-11-16: 3 of 4 misread, e.g. 350.00 read as "53000"), so `feederWeights` is often incomplete. Captured values checked so far are correct.
