@@ -4,6 +4,19 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## Barn data fixes, no version bump (2026-12-29T03:30Z)
+
+### Rock Creek Parser and History Rebuilt; Feeder Pick Is Now the Newest Real Sale
+
+- **Rock Creek parser (`scripts/barns/rockcreek.js`):** "Fed Lambs 110-145 lbs" was stored as beef steers; reprinted special feeder tables were saved under the new report's date; the heading date overrode the filename, so Sep 28, Nov 16 and Dec 7, 2026 were saved over the week before; "800-1,000lbs" rows, the Jun 1 Holstein slaughter line and feeder prices over 600 were dropped. All fixed. Reversed ranges (Oct 19 Holstein, "800-100lbs") are typos in the reports and are skipped.
+- **Rock Creek history (`data/prices/rockcreek.json`, main only):** entries from Dec 17, 2025 on were rebuilt from the barn's PDFs. The barn has removed its Nov 16, 2026 PDF, so that sale's prices came from our own saved copy.
+- **Feeder pick (`buildIndexRow`):** the newest feeder sale with at least half as many weight brackets as the fullest sale in the last 30 days. It used to be the fullest sale, which could outrank a newer one.
+- **Earlier the same week:** the feeder pick was limited to 30 days, Lanesboro's Friday parser accepts a "CWT" suffix, and Lanesboro has a temporary `staleDays` of 14 over the holidays.
+
+**Still open:** Rock Creek representative sales have not parsed since the barn changed its report layout in April 2026.
+
+---
+
 ## v1.183 (2026-11-29T19:45Z)
 
 ### Soy Margin Calculator Fixed; Startup Code After `calcSoy()` Runs Again

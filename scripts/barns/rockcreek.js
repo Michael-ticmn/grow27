@@ -180,6 +180,13 @@ function selectPdfs(pdfs, id) {
   return selected;
 }
 
+// Entries already on file
+function savedHistory(id) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(PRICES_DIR, `${id}.json`), 'utf8')).history || [];
+  } catch (e) { return []; }
+}
+
 // ── Download a PDF via native HTTPS ───────────────────────────────────────────
 // Puppeteer's page.goto() on PDF URLs triggers Chrome's PDF viewer, returning
 // the viewer HTML (~500 bytes) instead of the raw PDF.  Use Node's https module
@@ -213,18 +220,16 @@ function downloadPdf(browser, url, id) {
 
 // ── Parse cattle prices from Rock Creek PDF text ──────────────────────────────
 //
-// Rock Creek PDFs are two-column layouts.  pdf-parse interleaves the columns,
-// so line-by-line section tracking is unreliable.  Instead we pattern-match
-// the full text for known price formats:
+// Two layouts:
+//   Since April 2026: one line per price, in blocks with headings. Special feeder sales
+//   (Wednesdays) also get their own report with no slaughter prices.
+//   Before that: two columns that pdf-parse mixes together, with prices glued to each other
+//   and to the next label (220.00232.50).
 //
-//   Slaughter: "Day Choice & Prime" followed by two glued prices (220.00232.50)
-//              Appears 3 times: Beef Steers, Beef Heifers, Holstein Steers
-//
-//   Feeder:    "NNN-NNN lbs" followed by two glued prices (470.00530.00)
-//              Two sets: Steers & Bulls, then Heifers
-//
+//   Slaughter: "Day Choice & Prime" and two prices, for beef steers, beef heifers, Holstein steers
+//   Feeder:    "NNN-NNN lbs" and two prices, inside the Special Feeder Cattle Sale block only
 //   Rep Sales: "Representative Sales: <category>" then rows of
-//              Location+Desc+Weight(comma-fmt)+Qty+Price glued together
+//              Location+Desc+Weight(comma-fmt)+Qty+Price glued together (older layout only)
 
 function parsePdfText(text, id) {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
@@ -237,27 +242,27 @@ function parsePdfText(text, id) {
   const fullText = lines.join('\n');
 
   // ── Slaughter: "Day Choice & Prime" + two prices ──────────────────────
-  const primeRe = /Day Choice & Prime\s*(\d+\.\d{2})\s*(\d+\.\d{2})/gi;
-  const primeHits = [...fullText.matchAll(primeRe)];
+  // Since April 2026 the label and prices share a line ("Holstein Fat Steers - Day Choice &
+  // Prime 165.00 180.00"), so match by label. The older two-column layout splits them, so
+  // there the order is all we have: beef steers, beef heifers, Holstein steers.
+  const primeRe = /^(.*)Day Choice\s*&\s*Prime\s*(\d+\.\d{2})\s*(\d+\.\d{2})/i;
+  const primeHits = lines.map(l => l.match(primeRe)).filter(Boolean)
+    .map(m => ({ label: m[1].trim(), low: parseFloat(m[2]), high: parseFloat(m[3]) }));
   console.log(`[${id}] "Day Choice & Prime" matches: ${primeHits.length}`);
-  primeHits.forEach((m, i) => console.log(`[${id}]   [${i}] ${m[1]} – ${m[2]}`));
-
-  if (primeHits.length >= 1) {
-    slaughter.beef = { low: parseFloat(primeHits[0][1]), high: parseFloat(primeHits[0][2]) };
-    console.log(`[${id}] slaughter.beef (steers) = ${JSON.stringify(slaughter.beef)}`);
-  }
-  if (primeHits.length >= 2) {
-    const hLow = parseFloat(primeHits[1][1]), hHigh = parseFloat(primeHits[1][2]);
-    if (slaughter.beef) {
-      slaughter.beef.low  = Math.min(slaughter.beef.low, hLow);
-      slaughter.beef.high = Math.max(slaughter.beef.high, hHigh);
+  primeHits.forEach((h, i) => {
+    const byLabel = /holstein/i.test(h.label) ? 'holstein' : /beef/i.test(h.label) ? 'beef' : null;
+    const type = byLabel || (i < 2 ? 'beef' : 'holstein');
+    console.log(`[${id}]   [${i}] ${type} (${byLabel ? 'label' : 'position'}) ${h.low} – ${h.high}`);
+    if (h.low > h.high) {
+      console.warn(`[${id}] slaughter SKIP: ${type} ${h.low} – ${h.high} is reversed, likely a typo in the report`);
+      return;
     }
-    console.log(`[${id}] slaughter.beef (+ heifers) = ${JSON.stringify(slaughter.beef)}`);
-  }
-  if (primeHits.length >= 3) {
-    slaughter.holstein = { low: parseFloat(primeHits[2][1]), high: parseFloat(primeHits[2][2]) };
-    console.log(`[${id}] slaughter.holstein = ${JSON.stringify(slaughter.holstein)}`);
-  }
+    const s = slaughter[type];
+    slaughter[type] = s
+      ? { low: Math.min(s.low, h.low), high: Math.max(s.high, h.high) }
+      : { low: h.low, high: h.high };
+  });
+  console.log(`[${id}] slaughter = ${JSON.stringify(slaughter)}`);
 
   // ── Feeder: "NNN-NNN lbs" + two prices ────────────────────────────────
   // Rock Creek feeder section has three subsections:
@@ -266,44 +271,55 @@ function parsePdfText(text, id) {
   //   Beef Heifers (same weight ranges, lower prices)
   //
   // normalizePrice caps at 500¢ but light calves (300-400#) sell above that,
-  // so we use a custom validator allowing up to 600¢.
+  // so we use a custom validator allowing up to 900¢ (300-400# steers brought 610 in Feb 2026).
   function normalizeFeederPrice(raw) {
     const cleaned = raw.replace(/,/g, '');
     const v = parseFloat(cleaned);
     if (isNaN(v)) return null;
-    if (v >= 100 && v <= 600) return parseFloat(v.toFixed(2));
+    if (v >= 100 && v <= 900) return parseFloat(v.toFixed(2));
     // PDF artifact: "3,660.00" → 3660 → /10 = 366 (left-column digit bleed)
-    if (v > 600 && v < 10000) {
+    if (v > 900 && v < 10000) {
       const d10 = v / 10;
       if (d10 >= 100 && d10 <= 600) return parseFloat(d10.toFixed(2));
     }
     return null;
   }
 
-  // Use lookbehind (?<!\d\.) to avoid matching "210.00600" as "0600",
-  // but still allow "00600" — parseInt strips the leading zero.
-  const weightRe = /(?<!\d\.)(\d{3,4})\s*-\s*(\d{3,4})\s*lbs\s*(\d[\d,]*\.\d{2})\s*(\d+\.\d{2})/gi;
-  let wm;
-  // Track seen ranges to separate steers (first occurrence) from heifers (second)
+  // Weight and prices must be on one line: the report's "Fed Lambs 110-145 lbs" is followed by
+  // lamb prices on the next line, which used to be read as beef steers.
+  const weightRe = /(?<!\d\.)(\d{3,4})\s*-\s*(\d,\d{3}|\d{3,4})[ \t]*lbs[ \t]*(\d[\d,]*\.\d{2})[ \t]*(\d+\.\d{2})/i;
+  const section = feederSection(lines);
+  // In the older two-column layout the type and sex have to be inferred: ranges 300+ lbs wide
+  // are Holstein, and the second time a beef range appears it is heifers.
   const seenRanges = new Set();
-  while ((wm = weightRe.exec(fullText)) !== null) {
-    const wLow = parseInt(wm[1]), wHigh = parseInt(wm[2]);
+  let heading = null;
+  for (const line of section.lines) {
+    if (section.hasHeadings) {
+      if (/^Holstein Steers/i.test(line))     heading = { types: ['holstein'], label: 'hol' };
+      else if (/^Beef Steers/i.test(line))    heading = { types: ['beef'], label: 'steers' };
+      else if (/^Beef Heifers/i.test(line))   heading = { types: ['beef'], label: 'heifers' };
+    }
+    const wm = line.match(weightRe);
+    if (!wm) continue;
+    const wLow = parseInt(wm[1]), wHigh = parseInt(wm[2].replace(',', ''));
     const pLow  = normalizeFeederPrice(wm[3]);
     const pHigh = normalizeFeederPrice(wm[4]);
-    if (pLow !== null && pHigh !== null) {
-      const range = `${wLow}–${wHigh}#`;
-      // Wide ranges (span 400+ lbs) → Holstein; narrow (100-lb) → Beef
-      const isHolstein = (wHigh - wLow) >= 300;
-      const types = isHolstein ? ['holstein'] : ['beef'];
-      // Label steers vs heifers for duplicate beef ranges
-      let label = isHolstein ? 'hol' : 'steers';
-      if (!isHolstein && seenRanges.has(range)) label = 'heifers';
-      seenRanges.add(range);
-      feederWeights.push({ range, low: pLow, price: pHigh, types, label });
-      console.log(`[${id}] feederWeight: ${range} → ${pLow}–${pHigh} [${types}, ${label}]`);
-    } else {
-      console.log(`[${id}] feederWeight SKIP: ${wm[1]}-${wm[2]} lbs → raw ${wm[3]}, ${wm[4]} (normalized: ${pLow}, ${pHigh})`);
+    if (wHigh <= wLow || pLow === null || pHigh === null || pLow > pHigh || (section.hasHeadings && !heading)) {
+      console.log(`[${id}] feederWeight SKIP: "${line}"`);
+      continue;
     }
+    const range = `${wLow}–${wHigh}#`;
+    let types, label;
+    if (section.hasHeadings) {
+      ({ types, label } = heading);
+    } else {
+      const isHolstein = (wHigh - wLow) >= 300;
+      types = isHolstein ? ['holstein'] : ['beef'];
+      label = isHolstein ? 'hol' : seenRanges.has(range) ? 'heifers' : 'steers';
+      seenRanges.add(range);
+    }
+    feederWeights.push({ range, low: pLow, price: pHigh, types: [...types], label });
+    console.log(`[${id}] feederWeight: ${range} → ${pLow}–${pHigh} [${types}, ${label}]`);
   }
 
   // Set feeder.beef and feeder.holstein from their respective weight classes
@@ -469,6 +485,76 @@ function extractDateFromPdfText(text) {
   return null;
 }
 
+// ── Feeder table ─────────────────────────────────────────────────────────────
+// Every report reprints the last special feeder sale, with that sale's own date, until the
+// next one. Returns the lines to search for feeder prices.
+
+function feederSection(lines) {
+  // Since April 2026: its own block, "Special Feeder Cattle Sale" down to "Bred Cattle"
+  const start = lines.findIndex(l => /^Special Feeder Cattle Sale/i.test(l));
+  if (start >= 0) {
+    const rest = lines.slice(start + 1);
+    const end = rest.findIndex(l => /^(Bred Cattle|Cow\/Calf|Discounts|Representative)/i.test(l));
+    return { lines: end < 0 ? rest : rest.slice(0, end), hasHeadings: true };
+  }
+  // Older layout: a right-hand column mixed in with the finished cattle prices
+  if (lines.some(l => /Special Feeder Cattle Sale/i.test(l))) {
+    const end = lines.findIndex(l => /^Representative Sales:/i.test(l));
+    return { lines: end < 0 ? lines : lines.slice(0, end), hasHeadings: false };
+  }
+  return { lines: [], hasHeadings: false };  // this report has no feeder table
+}
+
+// The feeder table's own sale date, or null if it doesn't show one.
+function feederSaleDate(lines, reportDate) {
+  const start = lines.findIndex(l => /^Special Feeder Cattle Sale/i.test(l));
+  // "Rock Creek Livestock Market   12/16/2026" is the line above the heading
+  const above = start > 0 ? extractDateFromPdfText(lines[start - 1]) : null;
+  if (above) return above;
+  // "Feeder Cattle From December 17th" has no year: use the latest one that isn't after the report
+  const m = lines.join('\n').match(/Feeder Cattle\s*From\s+([A-Za-z]+)\s+(\d{1,2})/i);
+  const mon = m && MONTH_MAP[m[1].toLowerCase()];
+  if (!mon) return null;
+  const year = parseInt(reportDate.slice(0, 4));
+  const day = `${mon}-${m[2].padStart(2, '0')}`;
+  return `${year}-${day}` <= reportDate ? `${year}-${day}` : `${year - 1}-${day}`;
+}
+
+// ── Report date ──────────────────────────────────────────────────────────────
+// The barn sometimes leaves last week's date in the heading (the Sep 28 and Dec 7, 2026 reports)
+// or misnames the file (Oct 5, 2026), so take the date most of the report agrees on. On a tie,
+// the filename wins.
+
+function resolveReportDate(pdf, text, id) {
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const votes = [];
+  const estimated = !PDF_PATTERN_DATED.test(pdf.url) && pdf.date.endsWith('-01');
+  if (!estimated) votes.push(['file', pdf.date]);
+
+  const feeder = lines.findIndex(l => /^Special Feeder Cattle Sale/i.test(l));
+  const rep = lines.findIndex(l => /Representative Report/i.test(l));
+  // Heading: above the feeder block, or the whole top of a report that is only a feeder sale
+  const heading = lines.slice(0, feeder > 1 ? feeder - 1 : rep > 0 ? rep : 5).join('\n');
+  const headingDate = extractDateFromPdfText(heading);
+  if (headingDate) votes.push(['heading', headingDate]);
+  else if (feeder > 0) {
+    const d = extractDateFromPdfText(lines[feeder - 1]);
+    if (d) votes.push(['feeder sale', d]);
+  }
+  if (rep >= 0) {
+    const d = extractDateFromPdfText(lines.slice(Math.max(0, rep - 1), rep + 2).join('\n'));
+    if (d) votes.push(['sales list', d]);
+  }
+  if (votes.length === 0) return pdf.date;
+
+  const count = d => votes.filter(v => v[1] === d).length;
+  const best = votes.reduce((a, b) => (count(b[1]) > count(a[1]) ? b : a))[1];
+  if (votes.some(v => v[1] !== best)) {
+    console.log(`[${id}] report dates disagree (${votes.map(v => v.join(' ')).join(', ')}) → ${best}`);
+  }
+  return best;
+}
+
 // ── Main parse function (called by orchestrator) ──────────────────────────────
 
 async function parse({ id, browser, html, $ }) {
@@ -503,6 +589,8 @@ async function parse({ id, browser, html, $ }) {
   // 3. Process ALL selected PDFs (oldest first for chronological history)
   const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const batchEntries = [];
+  const history = savedHistory(id);
+  const feederDates = new Set(history.filter(e => e.feederWeights && e.feederWeights.length).map(e => e.date));
 
   for (const pdf of [...selected].reverse()) {  // oldest first
     console.log(`\n[${id}] ▸ processing PDF: ${pdf.date} — ${pdf.url}`);
@@ -524,18 +612,49 @@ async function parse({ id, browser, html, $ }) {
       continue;
     }
 
-    const { slaughter, feeder, feederWeights, repSales } = parsePdfText(pdfData.text, id);
-    const hasSlaughter = Object.values(slaughter).some(v => v !== null);
-    const hasFeeder    = feeder.beef !== null || feeder.holstein !== null;
+    const parsed = parsePdfText(pdfData.text, id);
+    const { slaughter, repSales } = parsed;
+    const reportDate = resolveReportDate(pdf, pdfData.text, id);
+    const saleDayOf = d => DAYS[new Date(d + 'T12:00:00').getDay()];
+    const noFeeder = () => ({ beef: null, crossbred: null, holstein: null, liteTest: false });
 
-    // For new-format PDFs with estimated dates, extract real date from PDF text
-    let reportDate = pdf.date;
-    const pdfDate = extractDateFromPdfText(pdfData.text);
-    if (pdfDate && pdfDate !== pdf.date) {
-      console.log(`[${id}] date corrected: ${pdf.date} → ${pdfDate} (from PDF text)`);
-      reportDate = pdfDate;
+    // Save the feeder table under its own sale date. A Monday report that reprints an earlier
+    // feeder sale only adds it if that sale isn't already on file.
+    let { feeder, feederWeights } = parsed;
+    if (feederWeights.length > 0) {
+      const pdfLines = pdfData.text.split('\n').map(l => l.trim()).filter(Boolean);
+      const soldOn = feederSaleDate(pdfLines, reportDate);
+      if (soldOn !== reportDate) {
+        if (!soldOn) {
+          console.warn(`[${id}] feeder table in ${reportDate} has no sale date, skipped`);
+        } else if (feederDates.has(soldOn)) {
+          console.log(`[${id}] feeder table in ${reportDate} is a reprint of ${soldOn}, already on file`);
+        } else {
+          console.log(`[${id}] feeder table in ${reportDate} is from ${soldOn}, saved under that date`);
+          feederDates.add(soldOn);
+          // Add to that day's entry if there is one, so its slaughter prices are kept
+          const sameDay = batchEntries.find(e => e.reportDate === soldOn);
+          const saved = history.find(e => e.date === soldOn && e.saleDay === saleDayOf(soldOn) && e.source === 'scraped');
+          if (sameDay) {
+            Object.assign(sameDay, { feeder, feederWeights });
+          } else {
+            batchEntries.push({
+              slaughter: saved?.slaughter ?? { beef: null, crossbred: null, holstein: null },
+              feeder, feederWeights,
+              reportDate: soldOn, saleDay: saleDayOf(soldOn),
+              liteTestNote: null, repSales: saved?.repSales ?? null, hogs: null, source: 'scraped', error: null,
+            });
+          }
+        }
+        feeder = noFeeder();
+        feederWeights = [];
+      } else {
+        feederDates.add(reportDate);
+      }
     }
 
+    const hasSlaughter = Object.values(slaughter).some(v => v !== null);
+    const hasFeeder    = feeder.beef !== null || feeder.holstein !== null;
     console.log(`[${id}] ${reportDate} — hasSlaughter=${hasSlaughter}, hasFeeder=${hasFeeder}, hasRepSales=${repSales != null}`);
 
     if (!hasSlaughter && !hasFeeder) {
@@ -546,7 +665,7 @@ async function parse({ id, browser, html, $ }) {
     batchEntries.push({
       slaughter, feeder, feederWeights,
       reportDate,
-      saleDay: DAYS[new Date(reportDate + 'T12:00:00').getDay()],
+      saleDay: saleDayOf(reportDate),
       liteTestNote: null,
       repSales,
       hogs: null,
