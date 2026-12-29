@@ -8,23 +8,21 @@
 //
 // Strategy:
 //   1. Discover all sheet tabs (name + gid) from the pubhtml page
-//   2. Check existing history for captured gids and report dates
-//   3. Fetch CSV only for tabs we haven't seen (by gid or report date)
+//   2. Skip tabs whose date is already in history with prices. The barn overwrites its few
+//      tabs with each new sale, so a gid does NOT identify a report.
+//   3. Fetch the CSV of the other tabs, one per second (robots.txt Crawl-delay: 1)
 //   4. Return batch entries for all new tabs (like Rock Creek's PDF batch)
 //
-// CSV layout (merged cells create empty columns):
-//   Col A: category header ("CATTLE - Fats") or description ("Blk Fats")
-//   Col C: Head count
-//   Col E: Avg_Wt
-//   Col H: $/CWT
-//   Col K: $/Head
+// CSV layout: a "CATTLE - ..." title, a header row (Descr | Head | Avg_Wt | $ / CWT | $ / Head)
+// and one row per lot. Merged cells leave empty columns and a hay table can sit to the right,
+// so columns are found from each header row, never by position.
 //
-// Category mapping:
-//   Slaughter (beef):     Fats, FatHfr          (Blk/Red/Color descriptions)
-//   Slaughter (holstein): FatStr                 (Hol/BrnSws descriptions)
-//   Slaughter (beef+hol): FatStr                 (Blk/Red descriptions → beef)
-//   Feeder:               FSt-Hf, FStr, FHfr, Feeder Bull (lighter cattle)
-//   Skipped:              BrCow, Bull, BullClf, BC-HC, SLCow (cull/breeding)
+// The last word of the description says what was sold (section titles change between reports):
+//   Fats, FatHfr, FatStr      slaughter
+//   FStr, FHfr, FSt-Hf, FBull feeder steers, heifers, mixed, bulls
+//   SLCow, Bull               cow and bull lot averages
+//   anything else             skipped (bred cattle, baby calves, stags)
+// The first word gives the breed: Hol/BrnSws/Jers = holstein, DairyX = crossbred, else beef.
 // ─────────────────────────────────────────────────────────────────────────────
 
 'use strict';
@@ -42,82 +40,57 @@ const PRICES_DIR = path.join(ROOT, 'data', 'prices');
 // Google Sheets published spreadsheet base URL
 const SHEETS_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR21gPJvWlLmM010wpiEW3Q1XSr_Sel4aguwc3oadClksTc8BEoqktTIQIms5MW2XeVpzNsNVOPQyeI/pub';
 
-const MONTHS = {
-  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
-  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
-};
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // ── Sheet tab discovery ─────────────────────────────────────────────────────
 // The pubhtml page JS contains tab metadata: name + gid.
-// Tab names are dates like "March 3, 2026" but may not match report content.
+// Tab names are dates like "March 3, 2026" or "Dec. 19, 2026".
 
 function discoverSheets(html, id) {
   const tabs = [];
   const re = /name:\s*"([^"]+)"[^}]*?gid:\s*"(\d+)"/g;
   let m;
   while ((m = re.exec(html)) !== null) {
-    const name = m[1];
-    const gid = m[2];
-    const dm = name.match(/^(\w+)\s+(\d{1,2}),?\s+(\d{4})$/);
-    if (dm) {
-      const month = MONTHS[dm[1].toLowerCase()];
-      if (month) {
-        const day = parseInt(dm[2]);
-        const year = parseInt(dm[3]);
-        const tabDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        tabs.push({ name, gid, tabDate });
-      }
-    }
-    console.log(`[${id}] sheet tab: "${name}" → gid=${gid}`);
+    const [, name, gid] = m;
+    const dm = name.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/i);
+    const month = dm ? MONTHS.indexOf(dm[1].toLowerCase()) + 1 : 0;
+    const tabDate = month ? `${dm[3]}-${String(month).padStart(2, '0')}-${dm[2].padStart(2, '0')}` : null;
+    tabs.push({ name, gid, tabDate });
+    console.log(`[${id}] sheet tab: "${name}" → gid=${gid}, date=${tabDate}`);
   }
   return tabs;
 }
 
-// ── Select which tabs to process ────────────────────────────────────────────
-// Skip tabs whose gid we've already captured OR whose report date we already have.
+// ── Sale dates already saved ────────────────────────────────────────────────
+// Only entries that hold prices count, so a day that failed is tried again.
 
-function selectNewTabs(tabs, id) {
-  let existingGids = new Set();
-  let existingDates = new Set();
-
+function capturedDates(id) {
   try {
-    const histPath = path.join(PRICES_DIR, `${id}.json`);
-    const data = JSON.parse(fs.readFileSync(histPath, 'utf8'));
-    const scraped = (data.history || []).filter(e => e.source === 'scraped');
-    for (const e of scraped) {
-      if (e.sheetGid) existingGids.add(e.sheetGid);
-      if (e.date) existingDates.add(e.date);
-    }
-  } catch (e) { /* no history file */ }
-
-  const selected = [];
-  for (const tab of tabs) {
-    if (existingGids.has(tab.gid)) {
-      console.log(`[${id}] skip tab "${tab.name}" — gid ${tab.gid} already captured`);
-      continue;
-    }
-    // Can't check report date yet (need to fetch CSV first) — will check after parse
-    selected.push(tab);
-  }
-
-  console.log(`[${id}] ${selected.length} of ${tabs.length} tabs to process (${existingGids.size} gids, ${existingDates.size} dates in history)`);
-  return { selected, existingDates };
+    const data = JSON.parse(fs.readFileSync(path.join(PRICES_DIR, `${id}.json`), 'utf8'));
+    const hasPrice = o => Object.values(o || {}).some(v => v && typeof v === 'object');
+    return new Set((data.history || [])
+      .filter(e => e.source === 'scraped' && (hasPrice(e.slaughter) || hasPrice(e.feeder) || (e.feederWeights || []).length))
+      .map(e => e.date));
+  } catch (e) { return new Set(); /* no history file */ }
 }
 
-// ── Category classification ─────────────────────────────────────────────────
+// ── What a lot is, from its description ─────────────────────────────────────
 
-function classifyCategory(cat) {
-  if (/^(Fats|FatHfr|FatStr)$/i.test(cat)) return 'slaughter';
-  if (/^(FSt-Hf|FStr|FHfr|Fdr|Feeder|StrClf|HfrClf)/i.test(cat)) return 'feeder';
-  if (/^Feeder\s+Bull/i.test(cat)) return 'feeder';
-  return 'skip';
+const LOT_KINDS = {
+  fats: ['finished'], fathfr: ['finished'], fatstr: ['finished'],
+  fstr: ['feeder', 'steers'], fhfr: ['feeder', 'heifers'], 'fst-hf': ['feeder', 'mixed'], fbull: ['feeder', 'bulls'],
+  slcow: ['cow'], bull: ['bull'],
+};
+
+function lotKind(desc) {
+  return LOT_KINDS[desc.split(/\s+/).pop().toLowerCase()] || null;
 }
 
-// Breed from description prefix
 function breedFromDesc(desc) {
-  if (/^Hol/i.test(desc))    return 'holstein';
-  if (/^BrnSws/i.test(desc)) return 'holstein';
-  if (/^Jers/i.test(desc))   return 'holstein';
+  if (/^(Hol|BrnSws|Jers)/i.test(desc)) return 'holstein';
+  if (/^DairyX/i.test(desc))            return 'crossbred';
   return 'beef';
 }
 
@@ -126,10 +99,11 @@ function breedFromDesc(desc) {
 function fetchCsv(url, id, maxRedirects = 3) {
   return new Promise((resolve, reject) => {
     const get = url.startsWith('https') ? https.get : http.get;
-    get(url, { timeout: 30000 }, (res) => {
+    const req = get(url, { timeout: 30000 }, (res) => {
+      // An unread response keeps its connection open, and then the scraper never exits
+      if (res.statusCode !== 200) res.resume();
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         if (maxRedirects <= 0) return reject(new Error('too many redirects'));
-        console.log(`[${id}] CSV redirect → ${res.headers.location}`);
         return fetchCsv(res.headers.location, id, maxRedirects - 1).then(resolve, reject);
       }
       if (res.statusCode !== 200) return reject(new Error(`HTTP ${res.statusCode}`));
@@ -141,7 +115,9 @@ function fetchCsv(url, id, maxRedirects = 3) {
         resolve(text);
       });
       res.on('error', reject);
-    }).on('error', reject);
+    });
+    req.on('error', reject);
+    req.on('timeout', () => req.destroy(new Error('timed out')));
   });
 }
 
@@ -187,111 +163,67 @@ function parseCsvData(csvText, id, tab) {
     }
   }
 
-  // Walk rows, detect categories, collect entries
-  const slaughter = { beef: null, crossbred: null, holstein: null };
-  const feeder    = { beef: null, crossbred: null, holstein: null, liteTest: false };
-  const feederWeights = [];
-  const slaughterBeef = [];
-  const slaughterHolstein = [];
-  const feederEntries = [];
-
-  let currentCat = null;
-  let currentClass = null;
+  // Walk rows; each section's header row says which columns hold what
+  const lots = { finished: [], feeder: [], cow: [], bull: [] };
+  const skipped = {};
+  const num = v => (/^\$?[\d,]+(\.\d+)?$/.test(v || '') ? parseFloat(v.replace(/[$,]/g, '')) : null);
+  let col = null;
 
   for (const fields of rows) {
-    const col0 = fields[0] || '';
-
-    const catMatch = col0.match(/^CATTLE\s*[-–—]\s*(.+)/i);
-    if (catMatch) {
-      currentCat = catMatch[1].trim();
-      currentClass = classifyCategory(currentCat);
-      console.log(`[${id}] category: ${currentCat} → ${currentClass}`);
+    const descr = fields.findIndex(f => /^Descr/i.test(f));
+    if (descr >= 0) {
+      const find = re => fields.findIndex(f => re.test(f));
+      col = { desc: descr, head: find(/^Head$/i), wt: find(/^Avg/i), cwt: find(/CWT/i), each: find(/\$\s*\/\s*Head/i) };
+      if (col.head < 0 || col.wt < 0 || col.cwt < 0) col = null;
       continue;
     }
+    if (!col) continue;
 
-    if (!currentCat || currentClass === 'skip') continue;
-    if (/^Descr|^Market Report|^$/i.test(col0)) continue;
+    const desc = fields[col.desc] || '';
+    const head = num(fields[col.head]), avgWt = num(fields[col.wt]), priceCwt = num(fields[col.cwt]);
+    if (!desc || head == null || avgWt == null || priceCwt == null) continue;
 
-    const desc = col0;
-    const nums = [];
-    for (let i = 1; i < fields.length && i < 12; i++) {
-      const v = fields[i].replace(/[$,]/g, '').trim();
-      if (v && /^\d+\.?\d*$/.test(v)) nums.push(parseFloat(v));
+    const kind = lotKind(desc);
+    if (!kind) { const k = desc.split(/\s+/).pop(); skipped[k] = (skipped[k] || 0) + 1; continue; }
+
+    // The sheet also gives dollars per head, so a mistyped price or weight shows up
+    const each = num(fields[col.each]);
+    const maxPrice = kind[0] === 'feeder' ? 900 : 500;
+    if (head < 1 || head > 500 || avgWt < 100 || avgWt > 3000 || priceCwt < 30 || priceCwt > maxPrice
+        || (each && Math.abs(priceCwt * avgWt / 100 - each) > each * 0.03)) {
+      console.warn(`[${id}] SKIP: ${desc} | ${head}hd | ${avgWt}# | $${priceCwt}/cwt | $${each}/head`);
+      continue;
     }
-    if (nums.length < 3) continue;
-
-    const head = Math.round(nums[0]);
-    const avgWt = Math.round(nums[1]);
-    const priceCwt = nums[2];
-
-    if (head < 1 || head > 500) continue;
-    if (avgWt < 50 || avgWt > 3000) continue;
-    if (priceCwt < 10 || priceCwt > 2000) continue;
-    if (priceCwt > 500 && currentClass === 'slaughter') continue;
-
-    const breed = breedFromDesc(desc);
-    console.log(`[${id}]   ${desc} | ${head}hd | ${avgWt}# | $${priceCwt}/cwt [${breed}] → ${currentClass}`);
-
-    if (currentClass === 'slaughter') {
-      if (breed === 'holstein') slaughterHolstein.push({ desc, head, avgWt, priceCwt });
-      else slaughterBeef.push({ desc, head, avgWt, priceCwt });
-    } else if (currentClass === 'feeder') {
-      feederEntries.push({ desc, head, avgWt, priceCwt, breed });
-    }
+    lots[kind[0]].push({ desc, head, avgWt, priceCwt, breed: breedFromDesc(desc), sex: kind[1] });
   }
+  console.log(`[${id}] lots: ${Object.entries(lots).map(([k, v]) => `${v.length} ${k}`).join(', ')}; not read: ${JSON.stringify(skipped)}`);
 
-  // Build slaughter ranges
-  if (slaughterBeef.length > 0) {
-    const prices = slaughterBeef.map(e => e.priceCwt);
-    slaughter.beef = { low: parseFloat(Math.min(...prices).toFixed(2)), high: parseFloat(Math.max(...prices).toFixed(2)) };
-    console.log(`[${id}] slaughter.beef = ${JSON.stringify(slaughter.beef)} (${slaughterBeef.length} rows)`);
+  // Price ranges per breed (feeder bulls sell differently, so they are left out of the range)
+  const span = list => (list.length
+    ? { low: Math.min(...list.map(l => l.priceCwt)), high: Math.max(...list.map(l => l.priceCwt)) } : null);
+  const byBreed = list => Object.fromEntries(['beef', 'crossbred', 'holstein'].map(b => [b, span(list.filter(l => l.breed === b))]));
+  const slaughter = byBreed(lots.finished);
+  const feeder = { ...byBreed(lots.feeder.filter(l => l.sex !== 'bulls')), liteTest: false };
+
+  // Feeder rows: one per 100 lbs, breed and sex
+  const buckets = new Map();
+  for (const l of lots.feeder) {
+    const from = Math.floor(l.avgWt / 100) * 100;
+    const key = `${from}|${l.breed}|${l.sex}`;
+    if (!buckets.has(key)) buckets.set(key, { from, breed: l.breed, sex: l.sex, lots: [] });
+    buckets.get(key).lots.push(l);
   }
-  if (slaughterHolstein.length > 0) {
-    const prices = slaughterHolstein.map(e => e.priceCwt);
-    slaughter.holstein = { low: parseFloat(Math.min(...prices).toFixed(2)), high: parseFloat(Math.max(...prices).toFixed(2)) };
-    console.log(`[${id}] slaughter.holstein = ${JSON.stringify(slaughter.holstein)} (${slaughterHolstein.length} rows)`);
-  }
+  const feederWeights = [...buckets.values()].sort((a, b) => a.from - b.from).map(b => {
+    const s = span(b.lots);
+    return {
+      range: `${b.from}–${b.from + 99}#`, low: s.low, price: s.high, types: [b.breed],
+      label: b.breed === 'holstein' && b.sex === 'steers' ? 'hol' : b.sex,
+    };
+  });
 
-  // Build feeder ranges and weight buckets — split by breed
-  const feederBeefEntries = feederEntries.filter(e => e.breed !== 'holstein');
-  const feederHolEntries  = feederEntries.filter(e => e.breed === 'holstein');
-
-  if (feederBeefEntries.length > 0) {
-    const prices = feederBeefEntries.map(e => e.priceCwt);
-    feeder.beef = { low: parseFloat(Math.min(...prices).toFixed(2)), high: parseFloat(Math.max(...prices).toFixed(2)) };
-    console.log(`[${id}] feeder.beef = ${JSON.stringify(feeder.beef)} (${feederBeefEntries.length} rows)`);
-  }
-  if (feederHolEntries.length > 0) {
-    const prices = feederHolEntries.map(e => e.priceCwt);
-    feeder.holstein = { low: parseFloat(Math.min(...prices).toFixed(2)), high: parseFloat(Math.max(...prices).toFixed(2)) };
-    console.log(`[${id}] feeder.holstein = ${JSON.stringify(feeder.holstein)} (${feederHolEntries.length} rows)`);
-  }
-
-  if (feederEntries.length > 0) {
-    const buckets = {};
-    for (const e of feederEntries) {
-      const bucket = Math.floor(e.avgWt / 100) * 100;
-      const range = `${bucket}–${bucket + 99}#`;
-      if (!buckets[range]) buckets[range] = { prices: [], types: ['beef'] };
-      buckets[range].prices.push(e.priceCwt);
-    }
-    for (const [range, data] of Object.entries(buckets)) {
-      feederWeights.push({
-        range,
-        low:   parseFloat(Math.min(...data.prices).toFixed(2)),
-        price: parseFloat(Math.max(...data.prices).toFixed(2)),
-        types: data.types,
-      });
-    }
-    feederWeights.sort((a, b) => parseInt(a.range) - parseInt(b.range));
-    console.log(`[${id}] feederWeights: ${feederWeights.length} buckets`);
-  }
-
-  // Build repSales
-  const repSales = buildRepSales(slaughterBeef, slaughterHolstein, feederEntries, id);
-
-  const hasSlaughter = slaughter.beef !== null || slaughter.holstein !== null;
-  const hasFeeder = feeder.beef !== null || feeder.holstein !== null;
+  const repSales = buildRepSales(lots);
+  const hasSlaughter = Object.values(slaughter).some(Boolean);
+  const hasFeeder = feederWeights.length > 0;
 
   let saleDay = null;
   if (reportDate) {
@@ -316,130 +248,83 @@ function parseCsvData(csvText, id, tab) {
   };
 }
 
-// ── Build repSales from individual sale entries ─────────────────────────────
+// ── Lot averages by weight ──────────────────────────────────────────────────
 
-function buildRepSales(beefEntries, holsteinEntries, feederEntries, id) {
-  function bucketAvgs(entries, byType) {
-    const buckets = {};
-    let totalHead = 0;
-    for (const e of entries) {
-      totalHead += e.head;
-      const bucket = Math.floor(e.avgWt / 100) * 100;
-      const range = `${bucket}-${bucket + 99}`;
-      const type = e.breed || (byType ? 'beef' : undefined);
-      const key = byType ? `${range}|${type}` : range;
-      if (!buckets[key]) buckets[key] = { range, type, sum: 0, count: 0 };
-      buckets[key].sum += e.priceCwt * e.head;
-      buckets[key].count += e.head;
+function buildRepSales(lots) {
+  const averages = (list, keys) => {
+    const buckets = new Map();
+    for (const l of list) {
+      const from = Math.floor(l.avgWt / 100) * 100;
+      const key = [from, ...keys.map(k => l[k])].join('|');
+      if (!buckets.has(key)) buckets.set(key, { from, lot: l, sum: 0, head: 0 });
+      const b = buckets.get(key);
+      b.sum += l.priceCwt * l.head;
+      b.head += l.head;
     }
-    const avgs = Object.values(buckets).map(b => ({
-      range: b.range + ' lbs',
-      ...(byType && b.type ? { type: b.type } : {}),
-      avgPrice: parseFloat((b.sum / b.count).toFixed(2)),
-      head: b.count,
-    })).sort((a, b) => parseInt(a.range) - parseInt(b.range));
-    return { avgs, totalHead };
-  }
-
-  const allFinished = [
-    ...beefEntries.map(e => ({ ...e, breed: 'beef' })),
-    ...holsteinEntries.map(e => ({ ...e, breed: 'holstein' })),
-  ];
-  const finish = bucketAvgs(allFinished, true);
-  const feeder = bucketAvgs(feederEntries, true);
-
-  console.log(`[${id}] repSales — finish: ${finish.avgs.length} buckets (${finish.totalHead} hd), feeder: ${feeder.avgs.length} buckets (${feeder.totalHead} hd)`);
-
-  if (finish.totalHead === 0 && feeder.totalHead === 0) return null;
-
+    return [...buckets.values()].sort((a, b) => a.from - b.from).map(b => ({
+      range: `${b.from}-${b.from + 99} lbs`,
+      ...(keys.includes('breed') ? { type: b.lot.breed } : {}),
+      ...(keys.includes('sex') ? { sex: b.lot.sex } : {}),
+      avgPrice: parseFloat((b.sum / b.head).toFixed(2)), head: b.head,
+    }));
+  };
+  const headOf = list => list.reduce((n, l) => n + l.head, 0);
+  if (!Object.values(lots).some(l => l.length)) return null;
   return {
-    finishWeightAvgs: finish.avgs,
-    feederWeightAvgs: feeder.avgs,
-    bullsWeightAvgs: [],
-    cowsWeightAvgs: [],
-    headCount: {
-      finished: finish.totalHead,
-      feeder: feeder.totalHead,
-      bulls: 0,
-      cows: 0,
-    },
+    finishWeightAvgs: averages(lots.finished, ['breed']),
+    feederWeightAvgs: averages(lots.feeder, ['breed', 'sex']),
+    bullsWeightAvgs: averages(lots.bull, []),
+    cowsWeightAvgs: averages(lots.cow, []),
+    headCount: { finished: headOf(lots.finished), feeder: headOf(lots.feeder), bulls: headOf(lots.bull), cows: headOf(lots.cow) },
   };
 }
 
 // ── Main parse function ─────────────────────────────────────────────────────
 
-async function parse({ id, browser, html }) {
-  // 1. Discover all sheet tabs from the pubhtml page
-  const tabs = discoverSheets(html || '', id);
-  if (tabs.length === 0) {
-    console.log(`[${id}] no sheet tabs discovered — fetching default CSV`);
-    const csvUrl = SHEETS_BASE + '?output=csv';
-    let csvText;
-    try { csvText = await fetchCsv(csvUrl, id); }
-    catch (err) {
-      return { slaughter: null, feeder: null, source: 'fetch_failed', error: err.message };
-    }
-    return parseCsvData(csvText, id, { name: 'default', gid: '0', tabDate: null });
+const daysApart = (a, b) => Math.abs(new Date(a) - new Date(b)) / 86400000;
+
+async function parse({ id, html }) {
+  let tabs = discoverSheets(html || '', id);
+  if (!tabs.length) {
+    console.log(`[${id}] no sheet tabs discovered — using the sheet's first tab`);
+    tabs = [{ name: 'default', gid: null, tabDate: null }];
   }
 
-  // 2. Filter to tabs we haven't captured (by gid); track existing report dates
-  const { selected, existingDates } = selectNewTabs(tabs, id);
+  const captured = capturedDates(id);
+  const selected = tabs.filter(t => !captured.has(t.tabDate))
+    .sort((a, b) => (a.tabDate || '').localeCompare(b.tabDate || '')); // oldest first
+  console.log(`[${id}] ${selected.length} of ${tabs.length} tabs to read`);
 
-  if (selected.length === 0) {
-    console.log(`[${id}] all tabs already captured — nothing new`);
-    return {
-      slaughter: null, feeder: null,
-      reportDate: tabs[0].tabDate,
-      source: 'scraped',
-      error: null,
-    };
-  }
-
-  // 3. Process each new tab (oldest tabDate first for chronological history)
-  const sorted = [...selected].sort((a, b) => (a.tabDate || '').localeCompare(b.tabDate || ''));
-  const batchEntries = [];
-
-  for (const tab of sorted) {
-    console.log(`\n[${id}] ▸ processing tab: "${tab.name}" gid=${tab.gid}`);
-
-    let csvText;
+  const entries = [], problems = [];
+  for (const tab of selected) {
+    await sleep(1100); // docs.google.com robots.txt: Crawl-delay: 1
+    let result;
     try {
-      csvText = await fetchCsv(`${SHEETS_BASE}?output=csv&gid=${tab.gid}`, id);
+      result = parseCsvData(await fetchCsv(`${SHEETS_BASE}?output=csv${tab.gid ? `&gid=${tab.gid}` : ''}`, id), id, tab);
     } catch (err) {
-      console.error(`[${id}] tab "${tab.name}" CSV fetch failed: ${err.message}`);
+      problems.push(`${tab.name}: ${err.message}`);
+      if (/HTTP (403|429)/.test(err.message)) break; // asked to stop, so stop
       continue;
     }
+    const date = result.reportDate;
+    if (result.source !== 'scraped') problems.push(`${tab.name}: ${result.error}`);
+    else if (!date) problems.push(`${tab.name}: no report date`);
+    else if (daysApart(date, tab.tabDate || new Date()) > (tab.tabDate ? 10 : 60)) problems.push(`${tab.name}: report is dated ${date}`);
+    else if (captured.has(date)) console.log(`[${id}] tab "${tab.name}" — ${date} already in history`);
+    else { captured.add(date); entries.push(result); }
+  }
+  for (const p of problems) console.warn(`[${id}] tab not saved — ${p}`);
 
-    const result = parseCsvData(csvText, id, tab);
-
-    // Dedup by report date — skip if we already have this date (handles renamed tabs)
-    if (result.reportDate && existingDates.has(result.reportDate)) {
-      console.log(`[${id}] skip tab "${tab.name}" — report date ${result.reportDate} already in history`);
-      continue;
-    }
-
-    if (result.source !== 'scraped') {
-      console.log(`[${id}] tab "${tab.name}" produced no data — skipping`);
-      continue;
-    }
-
-    batchEntries.push(result);
+  if (!entries.length) {
+    if (problems.length) return { slaughter: null, feeder: null, source: 'fetch_failed', error: problems.join('; ') };
+    console.log(`[${id}] nothing new`);
+    return { slaughter: null, feeder: null, reportDate: [...captured].sort().pop(), source: 'scraped', error: null };
   }
 
-  if (batchEntries.length === 0) {
-    return {
-      slaughter: null, feeder: null,
-      reportDate: tabs[0].tabDate,
-      source: 'scraped',
-      error: null,
-    };
-  }
-
-  console.log(`[${id}] batch complete — ${batchEntries.length} new entries`);
-
-  // Return newest as main result; older entries in _batchEntries for orchestrator
-  const newest = batchEntries[batchEntries.length - 1];
-  newest._batchEntries = batchEntries.slice(0, -1);
+  // Newest as the main result; older entries in _batchEntries for the orchestrator
+  entries.sort((a, b) => a.reportDate.localeCompare(b.reportDate));
+  const newest = entries.pop();
+  newest._batchEntries = entries;
   return newest;
 }
 

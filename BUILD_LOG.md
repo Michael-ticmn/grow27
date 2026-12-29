@@ -4,6 +4,19 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## v1.184 (2026-12-29T04:15Z)
+
+### Lewiston and Pipestone Added, Sleepy Eye Back, Hidden Steer Rows Fixed
+
+- **Lewiston (`scripts/barns/lewiston.js`):** new barn. Reads the fat steer and feeder tables on its weekly prices page. Cow, bull and calf prices are not read, because the saved format has no place for them.
+- **Pipestone (`scripts/barns/pipestone.js`):** was directory only. Reads the lots on its feeder page (2nd and 4th Thursdays) and its slaughter page (Tuesdays). In a browser the pages hold a second, shortened copy of the text, which the reader drops so lots aren't counted twice. Phone and address corrected from the barn's own site.
+- **Sleepy Eye (`scripts/barns/sleepyeye.js`):** rewritten. Tabs are now named "Dec. 19, 2026", columns differ between tabs, and the barn reuses its tabs, so a tab id no longer marks a report as captured. Each price is checked against the sheet's own dollars per head. Unread redirect replies used to keep the scraper from exiting. The reader waits a second between requests (the site's Crawl-delay) and stops on HTTP 403 or 429. The sheet keeps only four sales, so late March through November 2026 is missing.
+- **robots.txt checker (`scripts/robots-check.js`):** now follows RFC 9309 (stacked user-agent lines, wildcards, longest rule wins) and checks every report address of a barn. The old version let the last `Disallow: /` win, which wrongly kept Sleepy Eye out from March 30, 2026.
+- **App:** a higher heifer price no longer replaces the steer row for the same weight (Rock Creek's 600-700# steers were missing). Heifer and bull rows no longer set the headline feeder price or appear in the lot averages. In the sale calendar "2nd & 4th" applies only to the day it names.
+- **Staleness:** `staleDays` 14 for Sleepy Eye, Pipestone and Lewiston.
+
+---
+
 ## Special feeder sales added, no version bump (2026-12-29T03:52Z)
 
 ### Central Thursday and Lanesboro Special Feeder Sales; Lanesboro Bull and Cow Averages Fixed

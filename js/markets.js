@@ -822,6 +822,7 @@ var BARN_COLORS = {
   rockcreek: { line: '#d4a027', bg: 'rgba(212,160,39,0.08)' },
   sleepyeye: { line: '#7a8bbf', bg: 'rgba(122,139,191,0.08)' },
   pipestone: { line: '#9b6fa3', bg: 'rgba(155,111,163,0.08)' },
+  lewiston:  { line: '#6fa35c', bg: 'rgba(111,163,92,0.08)' },
 };
 
 async function renderAuctionChart() {
@@ -1039,7 +1040,8 @@ function renderSaleCalendar() {
     lanesboro: { 3: 'Slaughter',         5: 'Feeder' },
     rockcreek: { 1: 'Cattle',            3: 'Cattle' },
     sleepyeye: { 3: 'Cattle' },
-    pipestone: { 4: 'Cattle' },
+    pipestone: { 2: 'Slaughter',         4: 'Feeder' },
+    lewiston:  { 2: 'Slaughter',         4: 'Cattle' },
   };
 
   // Build next 14 days of sale events from barn data
@@ -1057,8 +1059,8 @@ function renderSaleCalendar() {
       if (freq.indexOf(short3) !== -1 || freq.indexOf(day) !== -1) saleDays.push(idx);
     });
 
-    // Check for "2nd & 4th" pattern
-    var biweekly = freq.match(/2nd\s*&\s*4th/i);
+    // Check for "2nd & 4th Thu" pattern (applies to that day only)
+    var biweekly = freq.match(/2nd\s*&\s*4th\s+(\w{3})/i);
 
     // Get latest price for this barn
     var latestPrice = null;
@@ -1073,7 +1075,7 @@ function renderSaleCalendar() {
       if (saleDays.indexOf(dow) === -1) continue;
 
       // Handle biweekly (2nd & 4th week)
-      if (biweekly) {
+      if (biweekly && DAYS[dow].slice(0, 3) === biweekly[1]) {
         var weekOfMonth = Math.ceil(date.getDate() / 7);
         if (weekOfMonth !== 2 && weekOfMonth !== 4) continue;
       }
@@ -2459,9 +2461,13 @@ const BARNS_DATA = {
   lanesboro: { id:'lanesboro', name:'Lanesboro Sales',         loc:'Lanesboro MN',   lat:43.7180, lon:-91.9802, freq:'Wed & Fri',   phone:null,           url:'https://www.lanesborosalescommission.com', basePrice:231.00, reportDate:'Mar 2026', dataSource:null, finishPrices:null, feederWeights:null },
   rockcreek: { id:'rockcreek', name:'Rock Creek Livestock',    loc:'Pine City MN',   lat:45.9524, lon:-92.9577, freq:'Mon & Wed',   phone:null,           url:'https://rockcreeklivestockmarket.com', basePrice:230.50, reportDate:'Mar 2026', dataSource:null, finishPrices:null, feederWeights:null },
   sleepyeye: { id:'sleepyeye', name:'Sleepy Eye Auction',      loc:'Sleepy Eye MN',  lat:44.2972, lon:-94.7244, freq:'Every Wed',   phone:null,           url:'https://sleepyeyeauctionmarket.com', basePrice:231.50, reportDate:'Mar 2026', dataSource:null, finishPrices:null, feederWeights:null },
-  pipestone:  { id:'pipestone', name:'Pipestone Livestock',    loc:'Pipestone MN',   lat:43.9939, lon:-96.3172, freq:'2nd & 4th Thu',phone:null,           url:'https://www.pipestonelivestock.com', basePrice:230.00, reportDate:'Mar 2026', dataSource:null, finishPrices:null, feederWeights:null },
+  pipestone:  { id:'pipestone', name:'Pipestone Livestock',    loc:'Pipestone MN',   lat:43.9939, lon:-96.3172, freq:'Tue · 2nd & 4th Thu',phone:'(507) 825-3306', url:'https://www.pipestonelivestock.com', basePrice:230.00, reportDate:'Mar 2026', dataSource:null, finishPrices:null, feederWeights:null },
+  lewiston:  { id:'lewiston',  name:'Lewiston Sales',          loc:'Lewiston MN',    lat:43.9844, lon:-91.8693, freq:'Tue & Thu',   phone:'(507) 523-2112', url:'https://lewistonsales.com', basePrice:196.00, reportDate:'Dec 2026', dataSource:null, finishPrices:null, feederWeights:null },
   blueearth:  { id:'blueearth', name:'Blue Earth Stockyard', loc:'Blue Earth MN',  lat:43.6383, lon:-94.0977, freq:'Every Wed',     phone:'(507) 526-3261', url:null, basePrice:null, reportDate:null, dataSource:'directory', finishPrices:null, feederWeights:null },
 };
+
+// The feeder columns show steers (and Holsteins), so rows marked heifers or bulls are hidden
+const isSteerRow = r => !/^(heifers|bulls)$/.test(r.label || r.sex || '');
 
 let barnPriceDate = 'Recent values';
 
@@ -2756,7 +2762,7 @@ function buildBarnTable() {
     if (b._feederScraped && b._feederScraped[cattleType] != null) {
       // Prefer feederWeights price for this type if available (more accurate than summary range)
       const typeWeights = (b.feederWeights && b.feederWeights.length)
-        ? b.feederWeights.filter(w => w.types && w.types.includes(cattleType))
+        ? b.feederWeights.filter(w => w.types && w.types.includes(cattleType) && isSteerRow(w))
         : [];
       if (typeWeights.length) {
         const topW = typeWeights.reduce((a, c) => c.price > a.price ? c : a, typeWeights[0]);
@@ -2767,7 +2773,7 @@ function buildBarnTable() {
       }
       barnFeederSrc = 'live';
     } else if (repFeederAll && repFeederAll.length) {
-      const typeRows = repFeederAll.filter(r => r.type === cattleType);
+      const typeRows = repFeederAll.filter(r => r.type === cattleType && isSteerRow(r));
       const totalHead = typeRows.reduce((s, r) => s + r.head, 0);
       const weightedSum = typeRows.reduce((s, r) => s + r.avgPrice * r.head, 0);
       if (totalHead > 0) {
@@ -2848,7 +2854,7 @@ function buildBarnTable() {
     const repFeeder = feederRepSales && feederRepSales.feederWeightAvgs;
     if (repFeeder && repFeeder.length) {
       // Use real representative sales data
-      const typeRows = repFeeder.filter(r => r.type === cattleType);
+      const typeRows = repFeeder.filter(r => r.type === cattleType && isSteerRow(r));
       if (typeRows.length) {
         feederRows = typeRows.map(r => {
           return `<tr>
@@ -2862,8 +2868,8 @@ function buildBarnTable() {
       feederFoot = `${b.name} · rep. sales sample avg`;
     } else if(b.feederWeights && b.feederWeights.length) {
       // Fallback: PDF/OCR feeder weights from summary table
-      // Hide heifers — show steers/hol only (label !== 'heifers')
-      const relevantWeights = b.feederWeights.filter(w => w.types.includes(cattleType) && w.label !== 'heifers');
+      // Hide heifers and bulls — show steers/hol only
+      const relevantWeights = b.feederWeights.filter(w => w.types.includes(cattleType) && isSteerRow(w));
       if(relevantWeights.length) {
         feederRows = relevantWeights.map(w => {
           const priceDisplay = (w.low != null && w.low !== w.price)
@@ -3125,14 +3131,26 @@ const BARN_DATA = [
   {
     id: 'pipestone',
     name: 'Pipestone Livestock Auction',
-    address: '1401 7th Ave SW, Pipestone, MN 56164',
+    address: '1500 7th Street SE, Pipestone, MN 56164',
     lat: 43.9939, lon: -96.3172,
-    phone: '(507) 825-4411',
-    freq: '2nd & 4th Thu',
-    desc: 'Feeder cattle 11am, beef cattle noon. Online bidding via LMA Auctions.',
+    phone: '(507) 825-3306',
+    freq: 'Tue · 2nd & 4th Thu',
+    desc: 'Tuesday noon — slaughter cattle (hogs 9am, hay 11am). 2nd & 4th Thursday 11am — feeder cattle, stock cows, calves. Online bidding via LMA Auctions.',
     links: [
       { label: 'Website ↗', url: 'https://www.pipestonelivestock.com' },
       { label: 'Bid Online ↗', url: 'https://lmaauctions.com' },
+    ]
+  },
+  {
+    id: 'lewiston',
+    name: 'Lewiston Sales, Inc.',
+    address: '21241 Dutchmans Crossing Dr, Lewiston, MN 55952',
+    lat: 43.9844, lon: -91.8693,
+    phone: '(507) 523-2112',
+    freq: 'Tue & Thu',
+    desc: 'Tuesday 6pm — fat cattle, market cows & bulls. Thursday 1pm — calves, dairy, feeder and fat cattle, market cows & bulls.',
+    links: [
+      { label: 'Website ↗', url: 'https://lewistonsales.com' },
     ]
   },
   {

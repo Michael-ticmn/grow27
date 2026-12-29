@@ -41,35 +41,34 @@ function fetchRobotsTxt(siteUrl, timeoutMs = 5000) {
 }
 
 // ── Parse robots.txt ────────────────────────────────────────────────────────
+// Follows RFC 9309: several "User-agent" lines in a row share one set of rules, "*" and "$"
+// work inside paths, and the longest matching rule wins (allow wins a tie).
 function isDisallowed(robotsTxt, urlPath) {
-  const lines = robotsTxt.split('\n').map(l => l.trim());
-  let inWildcard = false;
-  let blocked = false;
-
-  for (const line of lines) {
-    const lower = line.toLowerCase();
-
-    if (lower.startsWith('user-agent:')) {
-      const agent = lower.slice(11).trim();
-      inWildcard = (agent === '*');
-      continue;
-    }
-
-    if (!inWildcard) continue;
-
-    if (lower.startsWith('disallow:')) {
-      const disPath = line.slice(9).trim();
-      if (!disPath) continue;
-      if (urlPath.startsWith(disPath) || disPath === '/') blocked = true;
-    }
-
-    if (lower.startsWith('allow:')) {
-      const allowPath = line.slice(6).trim();
-      if (urlPath.startsWith(allowPath)) blocked = false;
+  const rules = [];
+  let applies = false, inAgents = false;
+  for (const raw of robotsTxt.split('\n')) {
+    const m = raw.replace(/#.*/, '').match(/^\s*(user-agent|allow|disallow)\s*:\s*(.*?)\s*$/i);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), value = m[2];
+    if (key === 'user-agent') {
+      applies = (inAgents && applies) || value === '*';
+      inAgents = true;
+    } else {
+      inAgents = false;
+      if (applies && value) rules.push({ allow: key === 'allow', path: value });
     }
   }
 
-  return blocked;
+  let best = null;
+  for (const rule of rules) {
+    const end = rule.path.endsWith('$');
+    const pattern = (end ? rule.path.slice(0, -1) : rule.path)
+      .split('*').map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+    if (!new RegExp('^' + pattern + (end ? '$' : '')).test(urlPath)) continue;
+    if (!best || rule.path.length > best.path.length
+      || (rule.path.length === best.path.length && rule.allow)) best = rule;
+  }
+  return best !== null && !best.allow;
 }
 
 // ── Log I/O ─────────────────────────────────────────────────────────────────
@@ -96,7 +95,7 @@ async function checkOne(sourceId, scrapeUrl) {
       reason = status === 404 ? 'no robots.txt (404)' :
                status === 0   ? 'robots.txt unreachable' :
                `robots.txt HTTP ${status}`;
-    } else if (isDisallowed(body, u.pathname)) {
+    } else if (isDisallowed(body, u.pathname + u.search)) {
       allowed = false;
       reason = 'disallowed by robots.txt';
     } else {
@@ -118,7 +117,12 @@ async function checkAll(sources) {
 
   for (const src of sources) {
     if (!src.url) continue;
-    const result = await checkOne(src.id, src.url);
+    // A barn can have several report pages: one disallowed page blocks the barn
+    let result;
+    for (const url of src.urls || [src.url]) {
+      result = await checkOne(src.id, url);
+      if (!result.allowed) break;
+    }
     log[src.id] = {
       url: src.url,
       active: src.active !== false,
@@ -176,8 +180,8 @@ if (require.main === module) {
       if (g.url) sources.push({ id: g.id, url: g.url, active: true });
     }
     for (const b of barnsConfig) {
-      const url = b.reports?.[0]?.url || b.reportUrl;
-      if (url) sources.push({ id: b.id, url, active: true });
+      const urls = b.reports?.map(r => r.url) || (b.reportUrl ? [b.reportUrl] : []);
+      if (urls.length) sources.push({ id: b.id, url: urls[0], urls, active: true });
     }
 
     // Watchlist (previously blocked or attempted)
@@ -197,4 +201,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { checkAll, isAllowed };
+module.exports = { checkAll, isAllowed, isDisallowed };
