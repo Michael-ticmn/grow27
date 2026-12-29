@@ -3,61 +3,65 @@
 //   1. checkAll() — midnight job fetches robots.txt for every source, writes robots-log.json
 //   2. isAllowed() — scrapers read the log to decide whether to scrape (no network call)
 
-const https = require('https');
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const LOG_PATH = path.join(__dirname, '..', 'data', 'robots-log.json');
 
+// How this checker introduces itself, and the name it looks for in robots.txt
+const BOT = 'grow27-bot';
+// RFC 9309: when robots.txt can't be reached, assume everything is disallowed. A known earlier
+// answer may stand in for it, but not for ever.
+const KEEP_LAST_ANSWER_DAYS = 30;
+
 // ── Fetch robots.txt ────────────────────────────────────────────────────────
-function fetchRobotsTxt(siteUrl, timeoutMs = 5000) {
-  return new Promise((resolve) => {
-    try {
-      const u = new URL(siteUrl);
-      const robotsUrl = `${u.protocol}//${u.host}/robots.txt`;
-      const client = u.protocol === 'https:' ? https : http;
-
-      const req = client.get(robotsUrl, { timeout: timeoutMs }, (res) => {
-        if (res.statusCode === 404 || res.statusCode === 410) {
-          resolve({ found: false, body: '', status: res.statusCode });
-          return;
-        }
-        if (res.statusCode !== 200) {
-          resolve({ found: false, body: '', status: res.statusCode });
-          return;
-        }
-        let body = '';
-        res.on('data', (chunk) => body += chunk);
-        res.on('end', () => resolve({ found: true, body, status: 200 }));
-      });
-
-      req.on('error', () => resolve({ found: false, body: '', status: 0 }));
-      req.on('timeout', () => { req.destroy(); resolve({ found: false, body: '', status: 0 }); });
-    } catch (e) {
-      resolve({ found: false, body: '', status: 0 });
+// Returns { status, body }. Status 0 means no answer. Follows redirects. One file per site
+// and run, however many sources share the site.
+// Some sites refuse a named bot (MN Valley Grain) and others refuse a request with no name
+// (Ag Partners, CHS), so a refusal gets one more try the other way: we want to see the rules.
+const fetched = new Map();
+function fetchRobotsTxt(siteUrl) {
+  const robotsUrl = new URL('/robots.txt', siteUrl).href;
+  if (!fetched.has(robotsUrl)) fetched.set(robotsUrl, (async () => {
+    let status = 0;
+    for (const headers of [{ 'User-Agent': `Mozilla/5.0 (compatible; ${BOT})` }, {}]) {
+      try {
+        const r = await fetch(robotsUrl, { headers, signal: AbortSignal.timeout(15000) });
+        if (r.ok) return { status: 200, body: await r.text() };
+        status = r.status;
+        if (![401, 403, 406].includes(status)) break;
+      } catch (e) { /* no answer: try once more */ }
+      await new Promise(res => setTimeout(res, 2000));
     }
-  });
+    return { status, body: '' };
+  })());
+  return fetched.get(robotsUrl);
 }
 
 // ── Parse robots.txt ────────────────────────────────────────────────────────
 // Follows RFC 9309: several "User-agent" lines in a row share one set of rules, "*" and "$"
-// work inside paths, and the longest matching rule wins (allow wins a tie).
+// work inside paths, and the longest matching rule wins (allow wins a tie). Rules that name our
+// bot replace the "*" rules.
 function isDisallowed(robotsTxt, urlPath) {
-  const rules = [];
-  let applies = false, inAgents = false;
+  const groups = new Map([['*', []], [BOT, []]]);
+  let agents = [], inAgents = false, named = false;
   for (const raw of robotsTxt.split('\n')) {
     const m = raw.replace(/#.*/, '').match(/^\s*(user-agent|allow|disallow)\s*:\s*(.*?)\s*$/i);
     if (!m) continue;
     const key = m[1].toLowerCase(), value = m[2];
     if (key === 'user-agent') {
-      applies = (inAgents && applies) || value === '*';
+      if (!inAgents) agents = [];
+      agents.push(value.toLowerCase());
+      if (value.toLowerCase() === BOT) named = true;
       inAgents = true;
     } else {
       inAgents = false;
-      if (applies && value) rules.push({ allow: key === 'allow', path: value });
+      for (const agent of agents) {
+        if (value) groups.get(agent)?.push({ allow: key === 'allow', path: value });
+      }
     }
   }
+  const rules = groups.get(named ? BOT : '*');
 
   let best = null;
   for (const rule of rules) {
@@ -82,33 +86,48 @@ function saveLog(log) {
 }
 
 // ── Mode 1: Midnight check — fetch robots.txt for a single source ────────
+// Returns allowed: true, false, or null when the site did not show us its rules.
 async function checkOne(sourceId, scrapeUrl) {
-  const checkedAt = new Date().toISOString();
-  let allowed = true;
-  let reason = '';
+  const u = new URL(scrapeUrl);
+  const { status, body } = await fetchRobotsTxt(scrapeUrl);
+  let allowed, reason;
 
-  try {
-    const u = new URL(scrapeUrl);
-    const { found, body, status } = await fetchRobotsTxt(scrapeUrl);
-
-    if (!found) {
-      reason = status === 404 ? 'no robots.txt (404)' :
-               status === 0   ? 'robots.txt unreachable' :
-               `robots.txt HTTP ${status}`;
-    } else if (isDisallowed(body, u.pathname + u.search)) {
-      allowed = false;
-      reason = 'disallowed by robots.txt';
-    } else {
-      reason = 'allowed by robots.txt';
-    }
-  } catch (e) {
-    reason = 'check error: ' + e.message;
+  if (status === 404 || status === 410) {
+    allowed = true;
+    reason = `no robots.txt (${status})`;
+  } else if (status !== 200) {
+    // RFC 9309 would let us read on after a refusal (403). We don't: rules we were not
+    // shown are not the same as no rules.
+    allowed = null;
+    reason = status ? `robots.txt HTTP ${status}` : 'robots.txt unreachable';
+  } else {
+    allowed = !isDisallowed(body, u.pathname + u.search);
+    reason = allowed ? 'allowed by robots.txt' : 'disallowed by robots.txt';
   }
+  if (!allowed) reason += ` (${u.host})`;
 
-  const icon = allowed ? '✓' : '✗';
+  const icon = allowed === null ? '?' : allowed ? '✓' : '✗';
   console.log(`[robots] ${icon} ${sourceId}: ${reason}`);
+  return { allowed, reason };
+}
 
-  return { allowed, reason, checkedAt };
+// No answer today: keep the last real answer while it is recent, otherwise treat as disallowed.
+function withLastAnswer(result, previous, now) {
+  const checkedAt = now.toISOString();
+  if (result.allowed !== null) return { ...result, checkedAt, confirmedAt: checkedAt };
+
+  // Entries from before confirmedAt existed count as confirmed only if they got an answer
+  const confirmedAt = previous?.confirmedAt
+    || (previous && !/unreachable|check error|HTTP/.test(previous.reason) ? previous.checkedAt : null);
+  const recent = confirmedAt && now - new Date(confirmedAt) < KEEP_LAST_ANSWER_DAYS * 86400000;
+  return {
+    allowed: Boolean(recent && previous.allowed),
+    reason: recent
+      ? `${result.reason}, keeping the answer from ${confirmedAt.slice(0, 10)}`
+      : `${result.reason}, no recent answer to go by`,
+    checkedAt,
+    ...(confirmedAt && { confirmedAt }),
+  };
 }
 
 // Check all sources and write robots-log.json
@@ -117,12 +136,14 @@ async function checkAll(sources) {
 
   for (const src of sources) {
     if (!src.url) continue;
-    // A barn can have several report pages: one disallowed page blocks the barn
+    // A source can read several pages or sites: one disallowed address blocks the source
     let result;
     for (const url of src.urls || [src.url]) {
-      result = await checkOne(src.id, url);
-      if (!result.allowed) break;
+      const one = await checkOne(src.id, url);
+      if (!result || !one.allowed) result = one;
+      if (one.allowed === false) break;
     }
+    result = withLastAnswer(result, log[src.id], new Date());
     log[src.id] = {
       url: src.url,
       active: src.active !== false,
@@ -142,9 +163,8 @@ function isAllowed(sourceId) {
   const entry = log[sourceId];
 
   if (!entry) {
-    // Never checked — allow (fail open), but warn
-    console.log(`[robots] ⚠ ${sourceId}: no prior check — allowing`);
-    return true;
+    console.log(`[robots] ✗ ${sourceId}: never checked — run "node scripts/robots-check.js" first`);
+    return false;
   }
 
   if (!entry.allowed) {
@@ -177,12 +197,15 @@ if (require.main === module) {
     // Active sources
     for (const g of grainConfig) {
       if (g.disabled) continue;
-      if (g.url) sources.push({ id: g.id, url: g.url, active: true });
+      if (g.url) sources.push({ id: g.id, url: g.url, urls: [g.url, ...(g.alsoReads || [])], active: true });
     }
     for (const b of barnsConfig) {
       const urls = b.reports?.map(r => r.url) || (b.reportUrl ? [b.reportUrl] : []);
       if (urls.length) sources.push({ id: b.id, url: urls[0], urls, active: true });
     }
+
+    // Futures history (scripts/scrape-futures-history.js)
+    sources.push({ id: 'futures', url: 'https://query2.finance.yahoo.com/v8/finance/chart/ZC=F', active: true });
 
     // Watchlist (previously blocked or attempted)
     for (const w of WATCHLIST) {
@@ -201,4 +224,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { checkAll, isAllowed, isDisallowed };
+module.exports = { checkAll, isAllowed, isDisallowed, withLastAnswer };

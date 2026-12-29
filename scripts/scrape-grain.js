@@ -30,62 +30,79 @@ const INDEX_PATH  = path.join(PRICES_DIR, 'index.json');
 
 // No history limit — keep all scrape dates (monitor file size as data grows)
 
-// ── CBOT futures fetch (Yahoo Finance, Node 18+ built-in fetch) ─────────────
+// ── Futures price by delivery month, from the elevators' own bids ────────────
+// Every elevator that posts a basis also gives its futures price: cash minus basis.
+// (Yahoo's futures service used to be read here. Its robots.txt disallows every bot.)
 
-async function fetchCbot() {
-  const tickers = { corn: 'ZC=F', beans: 'ZS=F' };
-  const cbot = { corn: null, beans: null, fetchedAt: null };
+const quotes = { corn: {}, beans: {} }; // { corn: { Jan27: [4.385, ...] } }
 
-  for (const [key, symbol] of Object.entries(tickers)) {
-    try {
-      const url = `https://query2.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
-      const r = await fetch(url, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (grow27-bot)' },
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const j = await r.json();
-      const meta = j.chart.result[0].meta;
-      // Yahoo returns cents/bushel for ZC and ZS (e.g. 458.25 for corn)
-      const price = meta.regularMarketPrice;
-      if (price != null) {
-        // Convert cents → dollars to match our cash prices (e.g. 458.25 → 4.5825)
-        cbot[key] = parseFloat((price / 100).toFixed(4));
+function collectQuotes(locations) {
+  for (const locData of Object.values(locations)) {
+    for (const commodity of ['corn', 'beans']) {
+      for (const bid of locData[commodity] || []) {
+        if (bid.cash == null || bid.basis == null || bid.basisNote) continue;
+        (quotes[commodity][bid.delivery] ||= []).push(bid.cash - bid.basis);
       }
-    } catch (e) {
-      console.warn(`[cbot] ${key} (${symbol}) fetch failed: ${e.message}`);
     }
   }
+}
 
-  cbot.fetchedAt = new Date().toISOString();
-  console.log(`[cbot] corn: ${cbot.corn != null ? '$' + cbot.corn : 'FAILED'}, beans: ${cbot.beans != null ? '$' + cbot.beans : 'FAILED'}`);
-  return cbot;
+function median(values) {
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
 // ── Basis calculation for cash-only sources ─────────────────────────────────
+// Uses the futures price other elevators quote for the same delivery month. No quote for
+// that month means no basis: a price from another contract month would be wrong.
 
-function fillCalculatedBasis(locations, cbot) {
-  const ts = cbot.fetchedAt;
+function fillCalculatedBasis(locations) {
+  const ts = new Date().toISOString();
   let filled = 0;
 
-  for (const [slug, locData] of Object.entries(locations)) {
+  for (const locData of Object.values(locations)) {
     for (const commodity of ['corn', 'beans']) {
-      const cbotPrice = cbot[commodity];
-      if (cbotPrice == null) continue;
-      const bids = locData[commodity];
-      if (!Array.isArray(bids)) continue;
-
-      for (const bid of bids) {
-        if (bid.cash != null && bid.basis == null) {
-          bid.basis = parseFloat((bid.cash - cbotPrice).toFixed(4));
-          bid.basisNote = 'calculated ' + ts;
-          filled++;
-        }
+      for (const bid of locData[commodity] || []) {
+        const found = quotes[commodity][bid.delivery];
+        if (bid.cash == null || bid.basis != null || !found) continue;
+        bid.basis = parseFloat((bid.cash - median(found)).toFixed(4));
+        bid.basisNote = 'calculated ' + ts;
+        filled++;
       }
     }
   }
 
   return filled;
+}
+
+// ── Impossible prices ────────────────────────────────────────────────────────
+// Sites post typos (corn basis of -28.38) and we have misread pages (corn at $199). Real
+// basis has run from -1.15 to +0.70, so these limits are wide on purpose: they stop
+// nonsense, not unusual markets.
+
+const LIMITS = {
+  corn:  { minCash: 1, maxCash: 15, maxBasis: 3 },
+  beans: { minCash: 3, maxCash: 35, maxBasis: 3 },
+};
+
+function dropBadBids(id, locations) {
+  let dropped = 0;
+  for (const [slug, locData] of Object.entries(locations)) {
+    for (const [commodity, limit] of Object.entries(LIMITS)) {
+      if (!Array.isArray(locData[commodity])) continue;
+      locData[commodity] = locData[commodity].filter(bid => {
+        const ok = (bid.cash == null || (bid.cash >= limit.minCash && bid.cash <= limit.maxCash))
+          && (bid.basis == null || Math.abs(bid.basis) <= limit.maxBasis);
+        if (!ok) {
+          dropped++;
+          console.warn(`[${id}:${slug}] DROPPED impossible ${commodity} bid: ${bid.delivery} cash ${bid.cash} basis ${bid.basis}`);
+        }
+        return ok;
+      });
+    }
+  }
+  return dropped;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -94,8 +111,16 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function trimHistory(history) {
-  return history;
+// One entry per day, the latest run wins. Except a failed run: it must not erase prices an
+// earlier run read the same day.
+function addEntry(grainData, entry) {
+  const earlier = grainData.history.find(e => e.date === entry.date);
+  if (entry.source !== 'scraped' && earlier?.source === 'scraped') {
+    console.warn(`[${grainData.id}] this run failed, keeping today's earlier prices`);
+    return;
+  }
+  grainData.history = grainData.history.filter(e => e.date !== entry.date);
+  grainData.history.push(entry);
 }
 
 // ── Grain parser loader ──────────────────────────────────────────────────────
@@ -178,9 +203,6 @@ async function run() {
   const grainConfig = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   console.log(`Loaded config · ${grainConfig.length} sources\n`);
 
-  // Fetch CBOT nearby futures for basis calculation on cash-only sources
-  const cbot = await fetchCbot();
-
   const indexOut = [];
 
   for (const config of grainConfig) {
@@ -213,12 +235,13 @@ async function run() {
 
       const result = await parser.parse({ id, config, browser });
 
-      // Fill calculated basis for sources that only provide cash prices
       const locs = result.locations ?? {};
-      const basisFilled = fillCalculatedBasis(locs, cbot);
-      if (basisFilled > 0) {
-        console.log(`[${id}] filled calculated basis on ${basisFilled} bids (CBOT corn: ${cbot.corn}, beans: ${cbot.beans})`);
-      }
+      dropBadBids(id, locs);
+      // Fill calculated basis for sources that only provide cash prices. It relies on the
+      // sources read before them, so cash-only sources stay below CFS and Ag Partners in the config.
+      collectQuotes(locs);
+      const basisFilled = fillCalculatedBasis(locs);
+      if (basisFilled > 0) console.log(`[${id}] filled calculated basis on ${basisFilled} bids`);
 
       const entry = {
         date:      todayStr,
@@ -233,10 +256,7 @@ async function run() {
       const firstLoc = locCount > 0 ? Object.keys(entry.locations)[0] : 'none';
       console.log(`[${id}] entry: ${locCount} locations scraped (first: ${firstLoc})`);
 
-      // Dedup by date, then append
-      grainData.history = trimHistory(grainData.history)
-        .filter(e => e.date !== todayStr);
-      grainData.history.push(entry);
+      addEntry(grainData, entry);
 
     } catch (err) {
       console.error(`[${id}] SCRAPE FAILED: ${err.message}`);
@@ -246,9 +266,7 @@ async function run() {
         source:    'fetch_failed',
         error:     err.message,
       };
-      grainData.history = trimHistory(grainData.history)
-        .filter(e => e.date !== todayStr);
-      grainData.history.push(entry);
+      addEntry(grainData, entry);
     } finally {
       if (browser) await browser.close();
     }
@@ -312,3 +330,5 @@ if (require.main === module) {
     process.exit(1);
   });
 }
+
+module.exports = { addEntry, collectQuotes, fillCalculatedBasis, dropBadBids };

@@ -5,8 +5,6 @@ on:
     - cron: '30 14 * * 1-5'
     # 1:00 PM CT (19:00 UTC) daily — checks barns backup (barns run 7 days)
     - cron: '0 19 * * *'
-    # 9:00 PM CT (03:00 UTC next day) Mon-Fri — checks futures after-market run
-    - cron: '0 3 * * 2-6'
   workflow_dispatch:
 
 permissions:
@@ -29,12 +27,11 @@ jobs:
             const utcHour = now.getUTCHours();
             // Workflows to check: { file, name, daysToRun, afterUTC }
             // afterUTC: only check this workflow if current UTC hour >= this value
-            // (prevents triggering futures before its scheduled evening run)
+            // (prevents triggering a workflow before its scheduled run)
             const workflows = [
               { file: 'check-robots.yml', name: 'Robots', days: [0,1,2,3,4,5,6], afterUTC: 7 },
               { file: 'scrape-grain.yml', name: 'Grain', days: [1,2,3,4,5], afterUTC: 0 },
               { file: 'scrape-barns.yml', name: 'Barns', days: [0,1,2,3,4,5,6], afterUTC: 0 },
-              { file: 'scrape-futures.yml', name: 'Futures', days: [1,2,3,4,5], afterUTC: 2 },
             ];
 
             for (const wf of workflows) {

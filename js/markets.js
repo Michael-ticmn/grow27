@@ -1396,7 +1396,7 @@ function _applyDeliveryBid(elev, isForwardBid) {
   const selKey = deliverySortKey(selectedDeliveryMonth);
   const cornNext = !cornBid ? (elev._cornBids || []).filter(b => deliverySortKey(b.delivery) > selKey).sort((a,b) => deliverySortKey(a.delivery) - deliverySortKey(b.delivery))[0] || null : null;
   if (cornBid && (cornBid.basis != null || cornBid.cash != null)) {
-    if (cornBid.basis != null) { elev.cornBasis = cornBid.basis; elev.cornScrapedBasis = true; elev.cornBasisCalculated = !!(cornBid.basisNote && cornBid.basisNote.startsWith('calculated')); }
+    elev.cornBasis = cornBid.basis ?? null; elev.cornScrapedBasis = cornBid.basis != null; elev.cornBasisCalculated = !!(cornBid.basisNote && cornBid.basisNote.startsWith('calculated'));
     elev.cornCash = cornBid.cash;
     elev.cornCbot = cornBid.cbot;
     elev.cornFuturesMonth = cornBid.futuresMonth;
@@ -1416,7 +1416,7 @@ function _applyDeliveryBid(elev, isForwardBid) {
   const beanBid = (elev._beanBids || []).find(b => b.delivery === selectedDeliveryMonth);
   const beanNext = !beanBid ? (elev._beanBids || []).filter(b => deliverySortKey(b.delivery) > selKey).sort((a,b) => deliverySortKey(a.delivery) - deliverySortKey(b.delivery))[0] || null : null;
   if (beanBid && (beanBid.basis != null || beanBid.cash != null)) {
-    if (beanBid.basis != null) { elev.soyBasis = beanBid.basis; elev.soyScrapedBasis = true; elev.soyBasisCalculated = !!(beanBid.basisNote && beanBid.basisNote.startsWith('calculated')); }
+    elev.soyBasis = beanBid.basis ?? null; elev.soyScrapedBasis = beanBid.basis != null; elev.soyBasisCalculated = !!(beanBid.basisNote && beanBid.basisNote.startsWith('calculated'));
     elev.soyCash = beanBid.cash;
     elev.soyCbot = beanBid.cbot;
     elev.soyFuturesMonth = beanBid.futuresMonth;
@@ -1445,8 +1445,9 @@ function _reapplyAllDeliveryBids() {
     const cutoff = new Date(_now.getFullYear(), _now.getMonth() + 2, 1);
     return new Date(bidYear, bidMonth, 1) >= cutoff;
   }
-  for (const elevKey of Object.keys(ELEVATORS)) {
-    const elev = ELEVATORS[elevKey];
+  // Every buyer, not only those inside the current radius: a wider radius must not bring back
+  // buyers still set to the month picked before
+  for (const elev of new Set([...Object.values(ALL_ELEVATORS), ...Object.values(ELEVATORS)])) {
     if (!elev._cornBids && !elev._beanBids) continue;
     _applyDeliveryBid(elev, isForwardBid);
   }
@@ -1733,12 +1734,15 @@ function syncBasisChartFromBuyers(){
   updateGrainBasisCount();
 }
 let cashTableSort='distance';
-function elevCashPrice(e,crop){const fut=crop==='corn'?GRAIN_DATA.cn.price:GRAIN_DATA.sb.price;const basis=crop==='corn'?e.cornBasis:e.soyBasis;if(basis===null)return null;return fut+basis;}
+// The price the buyer posted. Futures plus basis only stands in when no cash price was posted:
+// a basis belongs to its own contract month, so adding it to the nearby futures is wrong for
+// later deliveries.
+function elevCashPrice(e,crop){const posted=crop==='corn'?e.cornCash:e.soyCash;if(posted!=null)return posted;const fut=crop==='corn'?GRAIN_DATA.cn.price:GRAIN_DATA.sb.price;const basis=crop==='corn'?e.cornBasis:e.soyBasis;if(basis==null)return null;return fut+basis;}
 function cashTableSortedKeys(){const keys=Object.keys(ELEVATORS).filter(k=>!_buyerChecked||_buyerChecked.has(k));if(cashTableSort==='corn'){return keys.slice().sort((a,b)=>{const pa=elevCashPrice(ELEVATORS[a],'corn'),pb=elevCashPrice(ELEVATORS[b],'corn');if(pa==null&&pb==null)return 0;if(pa==null)return 1;if(pb==null)return-1;return pb-pa;});}if(cashTableSort==='soy'){return keys.slice().sort((a,b)=>{const pa=elevCashPrice(ELEVATORS[a],'soy'),pb=elevCashPrice(ELEVATORS[b],'soy');if(pa==null&&pb==null)return 0;if(pa==null)return 1;if(pb==null)return-1;return pb-pa;});}return sortedElevatorKeys();}
 function initCashSortBar(){document.querySelectorAll('.cash-sort-btn').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll('.cash-sort-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active');cashTableSort=this.dataset.sort;buildCashTable();});});}
 function buyerLogoHtml(e){const w=e.name.replace(/[—–\-]+/g,' ').split(/\s+/).filter(Boolean);const init=w.map(c=>c[0]).join('').substring(0,3).toUpperCase();if(e.logo)return'<div class="buyer-logo-tile" style="background:'+(e.logoBg||'#fff')+'"><img src="'+e.logo+'" alt="" onerror="logoErr(this)"><span class="buyer-logo-fallback" style="display:none">'+init+'</span></div>';return'<div class="buyer-logo-tile buyer-logo-tile--fallback"><span class="buyer-logo-fallback">'+init+'</span></div>';}
 function logoErr(el){el.style.display='none';el.nextElementSibling.style.display='';}
-function buildCashTable(){const tbody=document.getElementById('cash-table-body');if(!tbody)return;const sorted=cashTableSortedKeys();const rows=sorted.map((key,idx)=>{const e=ELEVATORS[key];const lh=buyerLogoHtml(e);const cornFut=GRAIN_DATA.cn.price,soyFut=GRAIN_DATA.sb.price;const cornCash=e.cornBasis!==null?(cornFut+e.cornBasis).toFixed(4):null;const soyCash=e.soyBasis!==null?(soyFut+e.soyBasis).toFixed(4):null;const cbStr=e.cornBasis!==null?((e.cornBasis>=0?'+':'')+e.cornBasis.toFixed(2)):'';const sbStr=e.soyBasis!==null?((e.soyBasis>=0?'+':'')+e.soyBasis.toFixed(2)):'';const dist=userLat?Math.round(distMiles(userLat,userLon,e.lat,e.lon)):null;const distBadge=dist!==null?(idx===0?`<span style="color:var(--corn);background:var(--corn-dim);padding:2px 7px;border-radius:3px;font-size:13px;">${dist} mi ★</span>`:`<span style="font-size:12px;">${dist} mi</span>`):'';function fmtScrapeBadge(d,calc){if(!d)return'';const dt=new Date(d.includes('T')?d:d+'T12:00:00');const mo=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});const tm=d.includes('T')?dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';const ts=tm?mo+' '+tm:mo;const stale=(Date.now()-dt.getTime())>24*60*60*1000;if(calc){const color=stale?'var(--down)':'var(--corn)';const tip='Basis calculated from scraped cash price \u2014 price updates live with CBOT';return'<span class="scrape-ts" style="color:'+color+';border-color:'+color+';" title="'+tip+'">basis calc. '+ts+'</span>';}const color=stale?'var(--down)':'var(--up)';const tip='Basis scraped from source \u2014 price updates live with CBOT';return'<span class="scrape-ts" style="color:'+color+';border-color:'+color+';" title="'+tip+'">basis '+ts+'</span>';}function fmtEstBadge(){const dt=cbotNow||new Date();const mo=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});const tm=dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});const tip='Basis estimated from historical average \u2014 price updates live with CBOT';return'<span class="scrape-ts est" title="'+tip+'">basis est. '+mo+' '+tm+'</span>';}const cornBasisLine=cornCash!=null?'<span class="basis-sublabel">basis '+cbStr+'</span>':'';const soyBasisLine=soyCash!=null&&e.soyBasis!==null?'<span class="basis-sublabel">basis '+sbStr+'</span>':'';const cornTimeBadge=cornCash!=null?(e.cornScrapedBasis?fmtScrapeBadge(e.cornActualDate,e.cornBasisCalculated):fmtEstBadge()):'';const soyTimeBadge=soyCash!=null?(e.soyScrapedBasis?fmtScrapeBadge(e.soyActualDate,e.soyBasisCalculated):fmtEstBadge()):'';const cornContract='';const soyContract='';const scrapeMap=GRAIN_SCRAPE_MAP[key];const sourceUrl=scrapeMap?GRAIN_SOURCE_URLS[scrapeMap.source]:null;const buyerUrl=e.url||null;let linksHtml='';if(buyerUrl)linksHtml+='<a href="'+buyerUrl+'" target="_blank" rel="noopener" class="buyer-link" onclick="event.stopPropagation()">Site ↗</a>';if(sourceUrl&&sourceUrl!==buyerUrl)linksHtml+='<a href="'+sourceUrl+'" target="_blank" rel="noopener" class="buyer-link" onclick="event.stopPropagation()">Bids ↗</a>';if(!linksHtml&&e.phone)linksHtml='<a href="tel:'+e.phone.replace(/[^+\d]/g,'')+'" class="buyer-link" onclick="event.stopPropagation()">Call ↗</a>';if(e.discovered&&!e.cornScrapedBasis){const reqSubject=encodeURIComponent('grow27 Price Request: '+e.name);const reqBody=encodeURIComponent('Facility: '+e.name+'\nLocation: '+e.loc+'\nCoordinates: '+e.lat+', '+e.lon+'\n\nPlease add price tracking for this buyer.');const reqHref='mailto:Michael@ticmn.com?subject='+reqSubject+'&body='+reqBody;return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td colspan="2" style="text-align:center;"><a href="${reqHref}" style="color:var(--corn);font-size:12px;letter-spacing:1px;text-decoration:none;border:1px solid var(--corn-dim);padding:4px 12px;border-radius:4px;" onclick="event.stopPropagation()">Request Prices</a></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;}if(e.disabled){const linkUrl=e.url||'#';const linkLabel=e.phone?'Call for bids · '+e.phone:'Look up bids ↗';return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td colspan="2" style="text-align:center;"><a href="${linkUrl}" target="_blank" rel="noopener" style="color:var(--corn);font-size:12px;letter-spacing:1px;text-decoration:none;" onclick="event.stopPropagation()">${linkLabel}</a></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;}const cornNoDelivery=cornCash==null&&e.cornNextDelivery?'<span style="color:var(--txt3);font-size:12px;">Next: '+deliveryLabel(e.cornNextDelivery)+'</span>':'<span style="color:var(--txt3)">—</span>';const soyNoDelivery=soyCash==null&&e.soyNextDelivery?'<span style="color:var(--txt3);font-size:12px;">Next: '+deliveryLabel(e.soyNextDelivery)+'</span>':'<span style="color:var(--txt3)">—</span>';return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td class="cash-price-cell"><div class="price-cell">${cornCash!=null?'<span class="cash-price">$'+cornCash+'</span>'+cornBasisLine+cornContract+cornTimeBadge:cornNoDelivery}</div></td><td class="cash-price-cell soy"><div class="price-cell">${soyCash!=null?'<span class="cash-price">$'+soyCash+'</span>'+soyBasisLine+soyContract+soyTimeBadge:soyNoDelivery}</div></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;});tbody.innerHTML=rows.join('');}
+function buildCashTable(){const tbody=document.getElementById('cash-table-body');if(!tbody)return;const sorted=cashTableSortedKeys();const rows=sorted.map((key,idx)=>{const e=ELEVATORS[key];const lh=buyerLogoHtml(e);const cornCash=elevCashPrice(e,'corn')?.toFixed(4)??null;const soyCash=elevCashPrice(e,'soy')?.toFixed(4)??null;const cbStr=e.cornBasis!==null?((e.cornBasis>=0?'+':'')+e.cornBasis.toFixed(2)):'';const sbStr=e.soyBasis!==null?((e.soyBasis>=0?'+':'')+e.soyBasis.toFixed(2)):'';const dist=userLat?Math.round(distMiles(userLat,userLon,e.lat,e.lon)):null;const distBadge=dist!==null?(idx===0?`<span style="color:var(--corn);background:var(--corn-dim);padding:2px 7px;border-radius:3px;font-size:13px;">${dist} mi ★</span>`:`<span style="font-size:12px;">${dist} mi</span>`):'';function fmtScrapeBadge(d,calc){if(!d)return'';const dt=new Date(d.includes('T')?d:d+'T12:00:00');const mo=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});const tm=d.includes('T')?dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';const ts=tm?mo+' '+tm:mo;const stale=(Date.now()-dt.getTime())>24*60*60*1000;if(calc){const color=stale?'var(--down)':'var(--corn)';const tip='Cash price posted by the buyer. Basis calculated from the futures price other elevators quote.';return'<span class="scrape-ts" style="color:'+color+';border-color:'+color+';" title="'+tip+'">posted '+ts+' · basis calc.</span>';}const color=stale?'var(--down)':'var(--up)';const tip='Cash price and basis posted by the buyer';return'<span class="scrape-ts" style="color:'+color+';border-color:'+color+';" title="'+tip+'">posted '+ts+'</span>';}function fmtEstBadge(){const dt=cbotNow||new Date();const mo=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});const tm=dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});const tip='Basis estimated from historical average \u2014 price updates live with CBOT';return'<span class="scrape-ts est" title="'+tip+'">basis est. '+mo+' '+tm+'</span>';}const cornBasisLine=cornCash!=null&&e.cornBasis!=null?'<span class="basis-sublabel">basis '+cbStr+'</span>':'';const soyBasisLine=soyCash!=null&&e.soyBasis!=null?'<span class="basis-sublabel">basis '+sbStr+'</span>':'';const cornTimeBadge=cornCash!=null?(e.cornActual?fmtScrapeBadge(e.cornActualDate,e.cornBasisCalculated):fmtEstBadge()):'';const soyTimeBadge=soyCash!=null?(e.soyActual?fmtScrapeBadge(e.soyActualDate,e.soyBasisCalculated):fmtEstBadge()):'';const cornContract='';const soyContract='';const scrapeMap=GRAIN_SCRAPE_MAP[key];const sourceUrl=scrapeMap?GRAIN_SOURCE_URLS[scrapeMap.source]:null;const buyerUrl=e.url||null;let linksHtml='';if(buyerUrl)linksHtml+='<a href="'+buyerUrl+'" target="_blank" rel="noopener" class="buyer-link" onclick="event.stopPropagation()">Site ↗</a>';if(sourceUrl&&sourceUrl!==buyerUrl)linksHtml+='<a href="'+sourceUrl+'" target="_blank" rel="noopener" class="buyer-link" onclick="event.stopPropagation()">Bids ↗</a>';if(!linksHtml&&e.phone)linksHtml='<a href="tel:'+e.phone.replace(/[^+\d]/g,'')+'" class="buyer-link" onclick="event.stopPropagation()">Call ↗</a>';if(e.discovered&&!e.cornScrapedBasis){const reqSubject=encodeURIComponent('grow27 Price Request: '+e.name);const reqBody=encodeURIComponent('Facility: '+e.name+'\nLocation: '+e.loc+'\nCoordinates: '+e.lat+', '+e.lon+'\n\nPlease add price tracking for this buyer.');const reqHref='mailto:Michael@ticmn.com?subject='+reqSubject+'&body='+reqBody;return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td colspan="2" style="text-align:center;"><a href="${reqHref}" style="color:var(--corn);font-size:12px;letter-spacing:1px;text-decoration:none;border:1px solid var(--corn-dim);padding:4px 12px;border-radius:4px;" onclick="event.stopPropagation()">Request Prices</a></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;}if(e.disabled){const linkUrl=e.url||'#';const linkLabel=e.phone?'Call for bids · '+e.phone:'Look up bids ↗';return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td colspan="2" style="text-align:center;"><a href="${linkUrl}" target="_blank" rel="noopener" style="color:var(--corn);font-size:12px;letter-spacing:1px;text-decoration:none;" onclick="event.stopPropagation()">${linkLabel}</a></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;}const cornNoDelivery=cornCash==null&&e.cornNextDelivery?'<span style="color:var(--txt3);font-size:12px;">Next: '+deliveryLabel(e.cornNextDelivery)+'</span>':'<span style="color:var(--txt3)">—</span>';const soyNoDelivery=soyCash==null&&e.soyNextDelivery?'<span style="color:var(--txt3);font-size:12px;">Next: '+deliveryLabel(e.soyNextDelivery)+'</span>':'<span style="color:var(--txt3)">—</span>';return`<tr data-key="${key}" onclick="selectFromTable('${key}')"><td><div style="display:flex;align-items:center;gap:10px;">${lh}<div class="buyer-identity"><span class="buyer-location">${e.loc}</span><span class="buyer-name">${e.name}</span></div></div></td><td class="cash-price-cell"><div class="price-cell">${cornCash!=null?'<span class="cash-price">$'+cornCash+'</span>'+cornBasisLine+cornContract+cornTimeBadge:cornNoDelivery}</div></td><td class="cash-price-cell soy"><div class="price-cell">${soyCash!=null?'<span class="cash-price">$'+soyCash+'</span>'+soyBasisLine+soyContract+soyTimeBadge:soyNoDelivery}</div></td><td>${distBadge}</td><td class="buyer-links-cell">${linksHtml}</td></tr>`;});tbody.innerHTML=rows.join('');}
 // ── GRAIN CHARTS ─────────────────────────────────────────────────────────────
 let grainChartRange=90;
 let grainChartCrop='corn'; // 'corn' | 'soy'
@@ -2164,12 +2168,12 @@ function updateGrainInsight(){
     return;
   }
 
-  // No buyer selected or no basis data — show best computed prices
-  const cornFut=GRAIN_DATA.cn.price,soyFut=GRAIN_DATA.sb.price;
+  // No buyer selected or no basis data — show the best posted prices
   let bestCorn=null,bestCornName='',bestSoy=null,bestSoyName='',cornCount=0,soyCount=0;
   for(const[k,e]of Object.entries(ELEVATORS)){
-    if(e.cornBasis!=null&&!e.cornForward){const cc=cornFut+e.cornBasis;cornCount++;if(bestCorn===null||cc>bestCorn){bestCorn=cc;bestCornName=e.name;}}
-    if(e.soyBasis!=null&&!e.soyForward){const sc=soyFut+e.soyBasis;soyCount++;if(bestSoy===null||sc>bestSoy){bestSoy=sc;bestSoyName=e.name;}}
+    const cc=elevCashPrice(e,'corn'),sc=elevCashPrice(e,'soy');
+    if(cc!=null&&!e.cornForward){cornCount++;if(bestCorn===null||cc>bestCorn){bestCorn=cc;bestCornName=e.name;}}
+    if(sc!=null&&!e.soyForward){soyCount++;if(bestSoy===null||sc>bestSoy){bestSoy=sc;bestSoyName=e.name;}}
   }
   if(bestCorn!==null||bestSoy!==null){
     const parts=[];
@@ -3562,7 +3566,7 @@ function updateCornCardCattle() {
   const newCrop  = GRAIN_DATA?.cn2?.price || null;
 
   // Find nearest elevator basis
-  let basis = null;
+  let basis = null, cash = null;
   let elevName = 'nearest elevator';
   if(userLat && Object.keys(ELEVATORS).length > 0) {
     const sorted = Object.keys(ELEVATORS).sort((a,b) =>
@@ -3570,8 +3574,9 @@ function updateCornCardCattle() {
       distMiles(userLat,userLon,ELEVATORS[b].lat,ELEVATORS[b].lon)
     );
     const nearest = ELEVATORS[sorted[0]];
-    if(nearest && nearest.cornBasis !== null) {
+    if(nearest && elevCashPrice(nearest, 'corn') != null) {
       basis = nearest.cornBasis;
+      cash = elevCashPrice(nearest, 'corn');
       elevName = nearest.name.split('—')[0].trim();
     }
   }
@@ -3591,8 +3596,7 @@ function updateCornCardCattle() {
 
   // Local cash
   if(cashEl) {
-    const cash = basis !== null ? nearby + basis : nearby;
-    cashEl.textContent = '$' + cash.toFixed(4) + '/bu';
+    cashEl.textContent = cash !== null ? '$' + cash.toFixed(4) + '/bu' : '—';
   }
 
   // New crop
