@@ -72,6 +72,116 @@ function cleanRepLines(text) {
 const SLAUGHTER_DISC = { beef: 0, crossbred: 9.50, holstein: 30.00 };
 const FEEDER_FACTOR  = 0.40;
 
+// ── Special Feeder Auction (Thursday page) ──────────────────────────────────
+// A small picture with one "low - high" row per weight, a second with sample lots, and the last
+// bred cow sale. Barn staff reuse the file names, so pictures are recognized by what they say.
+// Each is read at two sizes and only prices that come out the same both times are kept.
+
+// OCR often drops the decimal point: "33500" is 335.00
+function specialPrice(raw) {
+  const digits = raw.replace(/,/g, '');
+  const v = /\./.test(digits) || digits.length < 5 ? parseFloat(digits) : parseInt(digits) / 100;
+  return v >= 100 && v <= 900 ? v : null;
+}
+
+function readSpecialTable(text) {
+  const out = { date: null, rows: new Map() };
+  let label = null;
+  for (const line of text.split('\n').map(l => l.trim()).filter(Boolean)) {
+    const dm = line.match(/market\s*report\D*(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/i);
+    if (dm) out.date = `${dm[3].length === 2 ? '20' + dm[3] : dm[3]}-${dm[1].padStart(2, '0')}-${dm[2].padStart(2, '0')}`;
+    if (/^beef\s*steers/i.test(line))       { label = 'steers'; continue; }
+    if (/^beef\s*heifers/i.test(line))      { label = 'heifers'; continue; }
+    if (/^(holstein|dairy|bred|cow|baby)/i.test(line)) { label = null; continue; }  // not a layout seen so far
+    if (!label) continue;
+    const m = line.match(/^(\d[\d,]*)\s*(?:-\s*(\d[\d,]*)\s*#|#\s*&\s*down)\s*(up\s*to|\d[\d.,]*)\s*-\s*(\d[\d.,]*)/i);
+    if (!m) continue;
+    const first = parseInt(m[1].replace(/,/g, ''));
+    const from = m[2] ? first : 0;
+    const to = m[2] ? parseInt(m[2].replace(/,/g, '')) : first;
+    const upTo = /up/i.test(m[3]);
+    const low = upTo ? null : specialPrice(m[3]), high = specialPrice(m[4]);
+    if (from >= to || to > 1500 || high === null || (!upTo && (low === null || low > high))) continue;
+    out.rows.set(`${label} ${from}–${to}#`, { range: `${from}–${to}#`, low, price: high, types: ['beef', 'crossbred'], label });
+  }
+  return out;
+}
+
+function readSpecialLots(text) {
+  const lots = new Map();
+  for (const line of text.split('\n').map(l => l.trim())) {
+    const m = line.match(/^(.+?,\s*[A-Z]{2})\s+(\d{1,3})\s+([A-Z][A-Z\/ ]*?)\s+(\d{3,4})\s+(\d[\d.,]*)/i);
+    const price = m && specialPrice(m[5]);
+    if (!price) continue;
+    const desc = m[3].toUpperCase().replace(/\s+/g, '');
+    const type = /HOL/.test(desc) ? 'holstein' : /XBRD|BKRD|BWF|RWF|CROSS/.test(desc) ? 'crossbred' : 'beef';
+    const lot = { head: parseInt(m[2]), type, weight: parseInt(m[4]), price };
+    lots.set([m[1], lot.head, lot.weight, lot.price].join('|').toUpperCase(), lot);
+  }
+  return lots;
+}
+
+async function parseSpecialFeeder({ id, browser, imageUrls }) {
+  const read = async (buf, scale) => {
+    const { width } = await sharp(buf).metadata();
+    const big = await sharp(buf).flatten({ background: '#ffffff' })
+      .resize({ width: width * scale, kernel: 'lanczos3' }).sharpen().png().toBuffer();
+    return normalizeOcr((await Tesseract.recognize(big, 'eng')).data.text);
+  };
+  // Keep what both readings agree on
+  const agree = (a, b, what) => {
+    const both = [...a].filter(([k, v]) => JSON.stringify(v) === JSON.stringify(b.get(k)));
+    const lost = new Set([...a.keys(), ...b.keys()]).size - both.length;
+    if (lost) console.warn(`[${id}] special feeder: ${lost} ${what} dropped, the two readings differ`);
+    return both.map(([, v]) => v);
+  };
+
+  let date = null, feederWeights = [], lots = [];
+  for (const url of imageUrls) {
+    const page = await browser.newPage();
+    const resp = await page.goto(url, { waitUntil: 'networkidle2', timeout: 15000 });
+    if (!resp.ok()) throw new Error(`HTTP ${resp.status()} for ${url}`);
+    const buf = await resp.buffer();
+    const text = await read(buf, 2);
+    if (/special\s+bred/i.test(text)) continue;
+    if (/special\s+feeder\s+auction/i.test(text)) {
+      console.log(`[${id}] special feeder report: ${url}\n${text}`);
+      const a = readSpecialTable(text), b = readSpecialTable(await read(buf, 3));
+      if (!a.date || a.date !== b.date) throw new Error(`special feeder date unclear: ${a.date} / ${b.date}`);
+      date = a.date;
+      feederWeights = agree(a.rows, b.rows, 'price rows');
+    } else if (/representative\s+sales\W*feeder/i.test(text)) {
+      lots = agree(readSpecialLots(text), readSpecialLots(await read(buf, 3)), 'sample lots');
+    }
+  }
+  if (!date || feederWeights.length === 0) throw new Error('no special feeder report found on the page');
+
+  const lows = feederWeights.map(w => w.low).filter(v => v != null);
+  const beef = { low: lows.length ? Math.min(...lows) : null, high: Math.max(...feederWeights.map(w => w.price)) };
+  const buckets = {};
+  for (const { head, type, weight, price } of lots) {
+    const from = Math.floor(weight / 100) * 100;
+    const b = buckets[`${from}|${type}`] ??= { range: `${from}-${from + 99} lbs`, type, sum: 0, head: 0 };
+    b.sum += price * head;
+    b.head += head;
+  }
+  const feederWeightAvgs = Object.values(buckets)
+    .map(({ range, type, sum, head }) => ({ range, type, avgPrice: parseFloat((sum / head).toFixed(2)), head }))
+    .sort((a, b) => parseInt(a.range) - parseInt(b.range));
+  console.log(`[${id}] special feeder ${date}: ${feederWeights.length} price rows, ${lots.length} sample lots`);
+
+  return {
+    slaughter: { beef: null, crossbred: null, holstein: null },
+    feeder: { beef, crossbred: discountRange(beef, SLAUGHTER_DISC.crossbred * FEEDER_FACTOR), holstein: null, liteTest: false },
+    feederWeights, reportDate: date, saleDay: 'Thursday', liteTestNote: null,
+    repSales: lots.length ? {
+      finishWeightAvgs: [], feederWeightAvgs, bullsWeightAvgs: [], cowsWeightAvgs: [],
+      headCount: { finished: 0, feeder: lots.reduce((n, l) => n + l.head, 0), bulls: 0, cows: 0 },
+    } : null,
+    hogs: null, source: 'scraped', error: null,
+  };
+}
+
 // ── Main Parse Function ─────────────────────────────────────────────────────
 // Receives: { id, browser, html, $ (cheerio) }
 // Returns:  standard barn result object
@@ -90,6 +200,10 @@ async function parse({ id, browser, html, $ }) {
     });
     console.log(`[${id}] og:image URLs found: ${ogImages.length}`);
     ogImages.forEach((u, i) => console.log(`[${id}]   [${i}] ${u}`));
+
+    if (/special\s+feeder/i.test($('meta[property="og:title"]').attr('content') || $('title').text())) {
+      return await parseSpecialFeeder({ id, browser, imageUrls: ogImages });
+    }
 
     imageUrl = ogImages.find(u => /screenshot/i.test(u))
             || ogImages.find(u => /report|market|cattle|price/i.test(u))

@@ -4,6 +4,16 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## Special feeder sales added, no version bump (2026-12-29T03:52Z)
+
+### Central Thursday and Lanesboro Special Feeder Sales; Lanesboro Bull and Cow Averages Fixed
+
+- **Central Thursday special feeder sale (`scripts/barns/central.js`):** new reader for the picture on the Thursday page, with its sample lots. Each picture is read at two sizes and only prices that match both times are kept. Central is still fetched from a home connection.
+- **Lanesboro special feeder sale (`scripts/barns/lanesboro.js`):** new reader for its own page, saved as "<weekday> Special" so it can't overwrite a regular Friday sale on the same date. The sale date is taken only from the "Head Sold" line, because the page is full of upcoming dates.
+- **Lanesboro Wednesday "Top Producers":** animals were sorted into fat cattle, cows and bulls by price and weight. On Dec 16, 2026 that counted 19 bulls when the page had 4. They are now sorted by the page's own section tabs. Averages saved before this date keep the old error, because the original pages were not kept.
+
+---
+
 ## Barn data fixes, no version bump (2026-12-29T03:30Z)
 
 ### Rock Creek Parser and History Rebuilt; Feeder Pick Is Now the Newest Real Sale

@@ -3,7 +3,7 @@
 **Version:** 1.183
 **Branch:** UserUpdates
 **Live site:** https://michael-ticmn.github.io/grow27/ (noindex since v1.179)
-**Last updated:** 2026-12-29T03:30Z
+**Last updated:** 2026-12-29T03:52Z
 
 ---
 
@@ -35,7 +35,7 @@ Single-page PWA served via GitHub Pages. No build step — vanilla HTML/CSS/JS. 
 | Barn | Parser | Status |
 |------|--------|--------|
 | Central Livestock (Zumbrota) | `scripts/barns/central.js` | OCR + rep sales, Mon+Wed. **Paused on Actions (`skipScrape`, v1.180):** Weebly/Cloudflare returns HTTP 403 to GitHub runners since 2026-11-11Z. Index row still built; 2026-11-11 and 2026-11-16 backfilled from a home connection. Hog values unreliable |
-| Lanesboro Sales Commission | `scripts/barns/lanesboro.js` | Active — HTML parser, Wed (slaughter + Top Producers) + Fri (feeder) |
+| Lanesboro Sales Commission | `scripts/barns/lanesboro.js` | Active — HTML parser, Wed (slaughter + Top Producers) + Fri (feeder) + special feeder sales |
 | Rock Creek (Pine City) | `scripts/barns/rockcreek.js` | Active — PDF parser, Mon + special feeder Wed, batch. Representative sales not parsed since April 2026 |
 | Sleepy Eye | `scripts/barns/sleepyeye.js` | Active — Google Sheets CSV, Wed (slaughter) + Sat (feeder), batch tabs |
 | Pipestone | `scripts/barns/_default.js` | Pending — no parser |
