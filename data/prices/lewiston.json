@@ -6,6 +6,27 @@
   "lastSuccess": "2026-12-17",
   "history": [
     {
+      "date": "2026-12-29",
+      "slaughter": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "feederWeights": [],
+      "saleDay": null,
+      "liteTestNote": null,
+      "repSales": null,
+      "hogs": null,
+      "source": "fetch_failed",
+      "error": "no sale date on the page"
+    },
+    {
       "date": "2026-12-17",
       "slaughter": {
         "beef": {
@@ -112,27 +133,6 @@
       "repSales": null,
       "hogs": null,
       "source": "scraped"
-    },
-    {
-      "date": "2026-12-29",
-      "slaughter": {
-        "beef": null,
-        "crossbred": null,
-        "holstein": null
-      },
-      "feeder": {
-        "beef": null,
-        "crossbred": null,
-        "holstein": null,
-        "liteTest": false
-      },
-      "feederWeights": [],
-      "saleDay": null,
-      "liteTestNote": null,
-      "repSales": null,
-      "hogs": null,
-      "source": "fetch_failed",
-      "error": "no sale date on the page"
     }
   ]
 }
