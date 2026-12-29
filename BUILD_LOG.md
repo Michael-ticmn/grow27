@@ -4,6 +4,42 @@ Chronological record of what was built, when, and why.
 
 ---
 
+## v1.184 (2026-12-29T04:15Z)
+
+### Lewiston and Pipestone Added, Sleepy Eye Back, Hidden Steer Rows Fixed
+
+- **Lewiston (`scripts/barns/lewiston.js`):** new barn. Reads the fat steer and feeder tables on its weekly prices page. Cow, bull and calf prices are not read, because the saved format has no place for them.
+- **Pipestone (`scripts/barns/pipestone.js`):** was directory only. Reads the lots on its feeder page (2nd and 4th Thursdays) and its slaughter page (Tuesdays). In a browser the pages hold a second, shortened copy of the text, which the reader drops so lots aren't counted twice. Phone and address corrected from the barn's own site.
+- **Sleepy Eye (`scripts/barns/sleepyeye.js`):** rewritten. Tabs are now named "Dec. 19, 2026", columns differ between tabs, and the barn reuses its tabs, so a tab id no longer marks a report as captured. Each price is checked against the sheet's own dollars per head. Unread redirect replies used to keep the scraper from exiting. The reader waits a second between requests (the site's Crawl-delay) and stops on HTTP 403 or 429. The sheet keeps only four sales, so late March through November 2026 is missing.
+- **robots.txt checker (`scripts/robots-check.js`):** now follows RFC 9309 (stacked user-agent lines, wildcards, longest rule wins) and checks every report address of a barn. The old version let the last `Disallow: /` win, which wrongly kept Sleepy Eye out from March 30, 2026.
+- **App:** a higher heifer price no longer replaces the steer row for the same weight (Rock Creek's 600-700# steers were missing). Heifer and bull rows no longer set the headline feeder price or appear in the lot averages. In the sale calendar "2nd & 4th" applies only to the day it names.
+- **Staleness:** `staleDays` 14 for Sleepy Eye, Pipestone and Lewiston.
+
+---
+
+## Special feeder sales added, no version bump (2026-12-29T03:52Z)
+
+### Central Thursday and Lanesboro Special Feeder Sales; Lanesboro Bull and Cow Averages Fixed
+
+- **Central Thursday special feeder sale (`scripts/barns/central.js`):** new reader for the picture on the Thursday page, with its sample lots. Each picture is read at two sizes and only prices that match both times are kept. Central is still fetched from a home connection.
+- **Lanesboro special feeder sale (`scripts/barns/lanesboro.js`):** new reader for its own page, saved as "<weekday> Special" so it can't overwrite a regular Friday sale on the same date. The sale date is taken only from the "Head Sold" line, because the page is full of upcoming dates.
+- **Lanesboro Wednesday "Top Producers":** animals were sorted into fat cattle, cows and bulls by price and weight. On Dec 16, 2026 that counted 19 bulls when the page had 4. They are now sorted by the page's own section tabs. Averages saved before this date keep the old error, because the original pages were not kept.
+
+---
+
+## Barn data fixes, no version bump (2026-12-29T03:30Z)
+
+### Rock Creek Parser and History Rebuilt; Feeder Pick Is Now the Newest Real Sale
+
+- **Rock Creek parser (`scripts/barns/rockcreek.js`):** "Fed Lambs 110-145 lbs" was stored as beef steers; reprinted special feeder tables were saved under the new report's date; the heading date overrode the filename, so Sep 28, Nov 16 and Dec 7, 2026 were saved over the week before; "800-1,000lbs" rows, the Jun 1 Holstein slaughter line and feeder prices over 600 were dropped. All fixed. Reversed ranges (Oct 19 Holstein, "800-100lbs") are typos in the reports and are skipped.
+- **Rock Creek history (`data/prices/rockcreek.json`, main only):** entries from Dec 17, 2025 on were rebuilt from the barn's PDFs. The barn has removed its Nov 16, 2026 PDF, so that sale's prices came from our own saved copy.
+- **Feeder pick (`buildIndexRow`):** the newest feeder sale with at least half as many weight brackets as the fullest sale in the last 30 days. It used to be the fullest sale, which could outrank a newer one.
+- **Earlier the same week:** the feeder pick was limited to 30 days, Lanesboro's Friday parser accepts a "CWT" suffix, and Lanesboro has a temporary `staleDays` of 14 over the holidays.
+
+**Still open:** Rock Creek representative sales have not parsed since the barn changed its report layout in April 2026.
+
+---
+
 ## v1.183 (2026-11-29T19:45Z)
 
 ### Soy Margin Calculator Fixed; Startup Code After `calcSoy()` Runs Again

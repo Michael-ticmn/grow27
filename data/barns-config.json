@@ -49,14 +49,28 @@
     "name": "Sleepy Eye Auction Market",
     "location": "Sleepy Eye MN",
     "reportUrl": "https://docs.google.com/spreadsheets/d/e/2PACX-1vR21gPJvWlLmM010wpiEW3Q1XSr_Sel4aguwc3oadClksTc8BEoqktTIQIms5MW2XeVpzNsNVOPQyeI/pubhtml",
-    "hasTypeBreakdown": true
+    "hasTypeBreakdown": true,
+    "staleDays": 14
   },
   {
     "id": "pipestone",
     "name": "Pipestone Livestock Auction",
     "location": "Pipestone MN",
-    "reportUrl": null,
-    "hasTypeBreakdown": false
+    "hasTypeBreakdown": true,
+    "staleDays": 14,
+    "reports": [
+      { "day": "Tuesday",  "url": "https://www.pipestonelivestock.com/slaughter-fat-bulls" },
+      { "day": "Thursday", "url": "https://www.pipestonelivestock.com/feeder-cattle" }
+    ],
+    "reportUrl": "https://www.pipestonelivestock.com/slaughter-fat-bulls"
+  },
+  {
+    "id": "lewiston",
+    "name": "Lewiston Sales",
+    "location": "Lewiston MN",
+    "reportUrl": "https://lewistonsales.com/weekly-prices/",
+    "hasTypeBreakdown": true,
+    "staleDays": 14
   },
   {
     "id": "blueearth",

@@ -1,9 +1,9 @@
 # Current State — grow27
 
-**Version:** 1.183
+**Version:** 1.184
 **Branch:** UserUpdates
 **Live site:** https://michael-ticmn.github.io/grow27/ (noindex since v1.179)
-**Last updated:** 2026-11-29T19:45Z
+**Last updated:** 2026-12-29T04:15Z
 
 ---
 
@@ -24,9 +24,9 @@ Single-page PWA served via GitHub Pages. No build step — vanilla HTML/CSS/JS. 
 ### Data Pipeline
 | Component | Schedule | Status |
 |-----------|----------|--------|
-| Barn scraper (Central, Lanesboro, Rock Creek, Sleepy Eye) | Daily 4am + 7am CT | Running on main |
+| Barn scraper (Central, Lanesboro, Rock Creek, Sleepy Eye, Pipestone, Lewiston) | Daily 4am + 7am CT | Running on main |
 | Grain scraper (CFS, MVG, AGP, CHS, Jennie-O, New Vision, Al-Corn, Crystal Valley, POET) | Mon–Fri 4am + 7am CT | Running on main |
-| Staleness check | After each scrape | Fails workflow if source stale (default 7d barns, 3d grain/futures; per-source `staleDays` override in config, currently only rockcreek 14d. Grain overrides removed v1.177) |
+| Staleness check | After each scrape | Fails workflow if source stale (default 7d barns, 3d grain/futures; per-source `staleDays` override in config, currently 14d for rockcreek, sleepyeye, pipestone and lewiston, and 14d for lanesboro temporarily over the holidays. Grain overrides removed v1.177) |
 | robots.txt check | Daily midnight CT | Checks all sources + watchlist, writes robots-log.json |
 | Watchdog | 3x daily | Triggers missed scraper runs via workflow_dispatch |
 | Test scrapers (dry run) | Push to UserUpdates (path-filtered) | Validates parsers without committing |
@@ -35,10 +35,11 @@ Single-page PWA served via GitHub Pages. No build step — vanilla HTML/CSS/JS. 
 | Barn | Parser | Status |
 |------|--------|--------|
 | Central Livestock (Zumbrota) | `scripts/barns/central.js` | OCR + rep sales, Mon+Wed. **Paused on Actions (`skipScrape`, v1.180):** Weebly/Cloudflare returns HTTP 403 to GitHub runners since 2026-11-11Z. Index row still built; 2026-11-11 and 2026-11-16 backfilled from a home connection. Hog values unreliable |
-| Lanesboro Sales Commission | `scripts/barns/lanesboro.js` | Active — HTML parser, Wed (slaughter + Top Producers) + Fri (feeder) |
-| Rock Creek (Pine City) | `scripts/barns/rockcreek.js` | Active — PDF parser, Mon+Wed, batch YTD |
-| Sleepy Eye | `scripts/barns/sleepyeye.js` | Active — Google Sheets CSV, Wed (slaughter) + Sat (feeder), batch tabs |
-| Pipestone | `scripts/barns/_default.js` | Pending — no parser |
+| Lanesboro Sales Commission | `scripts/barns/lanesboro.js` | Active — HTML parser, Wed (slaughter + Top Producers) + Fri (feeder) + special feeder sales |
+| Rock Creek (Pine City) | `scripts/barns/rockcreek.js` | Active — PDF parser, Mon + special feeder Wed, batch. Representative sales not parsed since April 2026 |
+| Sleepy Eye | `scripts/barns/sleepyeye.js` | Active — Google Sheets CSV, Wed (slaughter) + Sat (feeder), all new tabs each run. Rewritten v1.184 after being skipped since 2026-03-30Z |
+| Pipestone | `scripts/barns/pipestone.js` | Active — HTML lot lists, Tue (slaughter) + 2nd and 4th Thu (feeder) |
+| Lewiston | `scripts/barns/lewiston.js` | Active — HTML tables, Thu (slaughter + feeder). Cows, bulls and calves not read |
 | Blue Earth Stockyard | none | Directory only — no results published online |
 
 ### Grain Parsers

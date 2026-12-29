@@ -107,7 +107,7 @@ async function loadWeather(ulat,ulon){
     catch(e){}
   }));
   // barn/locker distances
-  const BARNS=[{id:'central',lat:44.2933,lon:-92.6744},{id:'lanesboro',lat:43.7180,lon:-91.9802},{id:'rockcreek',lat:45.9524,lon:-92.9577},{id:'sleepyeye',lat:44.2972,lon:-94.7244},{id:'pipestone',lat:43.9939,lon:-96.3172}];
+  const BARNS=[{id:'central',lat:44.2933,lon:-92.6744},{id:'lanesboro',lat:43.7180,lon:-91.9802},{id:'rockcreek',lat:45.9524,lon:-92.9577},{id:'sleepyeye',lat:44.2972,lon:-94.7244},{id:'pipestone',lat:43.9939,lon:-96.3172},{id:'lewiston',lat:43.9844,lon:-91.8693}];
   const LOCKERS=[{id:'herdas',lat:44.2955,lon:-93.2688},{id:'kreniks',lat:44.3900,lon:-93.5600},{id:'lonsdale',lat:44.4791,lon:-93.4158},{id:'dennison',lat:44.4063,lon:-92.9855},{id:'okeefes',lat:44.3922,lon:-93.7302}];
   if(ulat&&ulon){BARNS.forEach(b=>{const el=document.getElementById('dist-'+b.id);if(el)el.textContent='~'+Math.round(distMiles(ulat,ulon,b.lat,b.lon))+' miles';});LOCKERS.forEach(l=>{const el=document.getElementById('dist-'+l.id);if(el)el.textContent='~'+Math.round(distMiles(ulat,ulon,l.lat,l.lon))+' miles';});}
   if(ulat&&ulon){rebuildElevatorSelect();buildCashTable();rebuildElevatorDirectory();rebuildBarnSelect();buildBarnDirectory();buildLockerDirectory();updateCornCardCattle();}

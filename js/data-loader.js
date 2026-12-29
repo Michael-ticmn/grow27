@@ -18,11 +18,12 @@
       }
       // Load feeder weight ranges into b.feederWeights (used by drawer detail table)
       if (entry.feederWeights && entry.feederWeights.length) {
-        // Dedup: keep highest price per range+types combo
+        // Dedup: keep highest price per range+types combo. Heifers and bulls are kept apart,
+        // otherwise a higher heifer price would replace the steer row, and heifers are hidden.
         var seen = {};
         var deduped = [];
         entry.feederWeights.forEach(function(fw) {
-          var key = fw.range + '|' + (fw.types || []).sort().join(',');
+          var key = fw.range + '|' + (fw.types || []).sort().join(',') + (/^(heifers|bulls)$/.test(fw.label) ? '|' + fw.label : '');
           if (!seen[key] || fw.price > seen[key].price) {
             seen[key] = fw;
           }
