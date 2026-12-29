@@ -22,54 +22,160 @@
     "slaughterDate": "2026-12-28",
     "feeder": {
       "beef": {
-        "low": null,
-        "high": 255
+        "low": 130,
+        "high": 440
       },
       "crossbred": {
-        "low": null,
-        "high": 251.2
+        "low": 126.2,
+        "high": 436.2
       },
-      "holstein": {
-        "low": null,
-        "high": 235
-      },
-      "liteTest": true
+      "holstein": null,
+      "liteTest": false
     },
     "feederWeights": [
       {
-        "range": "350–600#",
-        "price": 255,
+        "range": "0–300#",
+        "low": 375,
+        "price": 440,
         "types": [
           "beef",
           "crossbred"
-        ]
+        ],
+        "label": "steers"
       },
       {
-        "range": "800–1000#",
-        "price": 250,
+        "range": "300–400#",
+        "low": 300,
+        "price": 420,
         "types": [
           "beef",
           "crossbred"
-        ]
+        ],
+        "label": "steers"
       },
       {
-        "range": "800–1000#",
-        "price": 205,
+        "range": "400–500#",
+        "low": 235,
+        "price": 375,
         "types": [
           "beef",
           "crossbred"
-        ]
+        ],
+        "label": "steers"
+      },
+      {
+        "range": "500–600#",
+        "low": 130,
+        "price": 370,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "steers"
+      },
+      {
+        "range": "600–700#",
+        "low": 295,
+        "price": 367.5,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "steers"
+      },
+      {
+        "range": "700–800#",
+        "low": 292.5,
+        "price": 330,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "steers"
       },
       {
         "range": "800–1000#",
+        "low": 205,
+        "price": 310,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "steers"
+      },
+      {
+        "range": "0–300#",
+        "low": 150,
+        "price": 440,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "300–400#",
+        "low": 275,
+        "price": 335,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "400–500#",
+        "low": 265,
+        "price": 365,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "500–600#",
+        "low": 275,
+        "price": 350,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "600–700#",
+        "low": 150,
+        "price": 320,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "700–800#",
+        "low": 150,
+        "price": 297.5,
+        "types": [
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
+      },
+      {
+        "range": "800–1000#",
+        "low": null,
         "price": 235,
         "types": [
-          "holstein"
-        ]
+          "beef",
+          "crossbred"
+        ],
+        "label": "heifers"
       }
     ],
-    "feederSaleDay": "Monday",
-    "feederDate": "2026-12-28",
+    "feederSaleDay": "Thursday",
+    "feederDate": "2026-12-17",
     "repSales": {
       "finishWeightAvgs": [
         {
@@ -139,6 +245,48 @@
           "type": "beef",
           "avgPrice": 250,
           "head": 1
+        },
+        {
+          "range": "300-399 lbs",
+          "type": "beef",
+          "avgPrice": 390,
+          "head": 6
+        },
+        {
+          "range": "400-499 lbs",
+          "type": "beef",
+          "avgPrice": 363.89,
+          "head": 9
+        },
+        {
+          "range": "500-599 lbs",
+          "type": "beef",
+          "avgPrice": 354,
+          "head": 5
+        },
+        {
+          "range": "500-599 lbs",
+          "type": "crossbred",
+          "avgPrice": 366.25,
+          "head": 6
+        },
+        {
+          "range": "600-699 lbs",
+          "type": "crossbred",
+          "avgPrice": 351.25,
+          "head": 6
+        },
+        {
+          "range": "600-699 lbs",
+          "type": "beef",
+          "avgPrice": 339,
+          "head": 6
+        },
+        {
+          "range": "700-799 lbs",
+          "type": "beef",
+          "avgPrice": 276.25,
+          "head": 6
         }
       ],
       "bullsWeightAvgs": [
@@ -177,7 +325,7 @@
       ],
       "headCount": {
         "finished": 49,
-        "feeder": 4,
+        "feeder": 48,
         "bulls": 4,
         "cows": 3
       }
@@ -364,6 +512,226 @@
         },
         "hogs": null,
         "liteTestNote": "lite test see Thurs 12/17/26"
+      },
+      {
+        "day": "Thursday",
+        "date": "2026-12-17",
+        "slaughter": {
+          "beef": null,
+          "crossbred": null,
+          "holstein": null
+        },
+        "feeder": {
+          "beef": {
+            "low": 130,
+            "high": 440
+          },
+          "crossbred": {
+            "low": 126.2,
+            "high": 436.2
+          },
+          "holstein": null,
+          "liteTest": false
+        },
+        "feederWeights": [
+          {
+            "range": "0–300#",
+            "low": 375,
+            "price": 440,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "300–400#",
+            "low": 300,
+            "price": 420,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "400–500#",
+            "low": 235,
+            "price": 375,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "500–600#",
+            "low": 130,
+            "price": 370,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "600–700#",
+            "low": 295,
+            "price": 367.5,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "700–800#",
+            "low": 292.5,
+            "price": 330,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "800–1000#",
+            "low": 205,
+            "price": 310,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "steers"
+          },
+          {
+            "range": "0–300#",
+            "low": 150,
+            "price": 440,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "300–400#",
+            "low": 275,
+            "price": 335,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "400–500#",
+            "low": 265,
+            "price": 365,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "500–600#",
+            "low": 275,
+            "price": 350,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "600–700#",
+            "low": 150,
+            "price": 320,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "700–800#",
+            "low": 150,
+            "price": 297.5,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          },
+          {
+            "range": "800–1000#",
+            "low": null,
+            "price": 235,
+            "types": [
+              "beef",
+              "crossbred"
+            ],
+            "label": "heifers"
+          }
+        ],
+        "repSales": {
+          "finishWeightAvgs": [],
+          "feederWeightAvgs": [
+            {
+              "range": "300-399 lbs",
+              "type": "beef",
+              "avgPrice": 390,
+              "head": 6
+            },
+            {
+              "range": "400-499 lbs",
+              "type": "beef",
+              "avgPrice": 363.89,
+              "head": 9
+            },
+            {
+              "range": "500-599 lbs",
+              "type": "beef",
+              "avgPrice": 354,
+              "head": 5
+            },
+            {
+              "range": "500-599 lbs",
+              "type": "crossbred",
+              "avgPrice": 366.25,
+              "head": 6
+            },
+            {
+              "range": "600-699 lbs",
+              "type": "crossbred",
+              "avgPrice": 351.25,
+              "head": 6
+            },
+            {
+              "range": "600-699 lbs",
+              "type": "beef",
+              "avgPrice": 339,
+              "head": 6
+            },
+            {
+              "range": "700-799 lbs",
+              "type": "beef",
+              "avgPrice": 276.25,
+              "head": 6
+            }
+          ],
+          "bullsWeightAvgs": [],
+          "cowsWeightAvgs": [],
+          "headCount": {
+            "finished": 0,
+            "feeder": 44,
+            "bulls": 0,
+            "cows": 0
+          }
+        },
+        "hogs": null,
+        "liteTestNote": null
       },
       {
         "day": "Wednesday",
@@ -628,10 +996,22 @@
           "head": 4
         },
         {
+          "range": "1400-1499 lbs",
+          "type": "holstein",
+          "avgPrice": 194.83,
+          "head": 3
+        },
+        {
           "range": "1500-1599 lbs",
           "type": "beef",
           "avgPrice": 205.79,
           "head": 7
+        },
+        {
+          "range": "1500-1599 lbs",
+          "type": "holstein",
+          "avgPrice": 192.42,
+          "head": 3
         },
         {
           "range": "1600-1699 lbs",
@@ -646,14 +1026,43 @@
           "head": 1
         },
         {
+          "range": "1600-1699 lbs",
+          "type": "holstein",
+          "avgPrice": 192.67,
+          "head": 3
+        },
+        {
           "range": "1700-1799 lbs",
           "type": "beef",
           "avgPrice": 206,
           "head": 1
+        },
+        {
+          "range": "1700-1799 lbs",
+          "type": "holstein",
+          "avgPrice": 191.75,
+          "head": 2
         }
       ],
       "feederWeightAvgs": [],
       "bullsWeightAvgs": [
+        {
+          "range": "1400-1499 lbs",
+          "avgPrice": 170,
+          "head": 1
+        },
+        {
+          "range": "1500-1599 lbs",
+          "avgPrice": 169,
+          "head": 1
+        },
+        {
+          "range": "1800-1899 lbs",
+          "avgPrice": 173,
+          "head": 2
+        }
+      ],
+      "cowsWeightAvgs": [
         {
           "range": "1300-1399 lbs",
           "avgPrice": 130,
@@ -661,37 +1070,30 @@
         },
         {
           "range": "1400-1499 lbs",
-          "avgPrice": 169.42,
-          "head": 6
+          "avgPrice": 131,
+          "head": 2
         },
         {
           "range": "1500-1599 lbs",
-          "avgPrice": 175.25,
-          "head": 5
+          "avgPrice": 130,
+          "head": 1
         },
         {
           "range": "1600-1699 lbs",
-          "avgPrice": 168.6,
-          "head": 5
+          "avgPrice": 132.5,
+          "head": 2
         },
         {
-          "range": "1700-1799 lbs",
-          "avgPrice": 191.75,
+          "range": "1800-1899 lbs",
+          "avgPrice": 133,
           "head": 2
         }
       ],
-      "cowsWeightAvgs": [
-        {
-          "range": "1800-1899 lbs",
-          "avgPrice": 153,
-          "head": 4
-        }
-      ],
       "headCount": {
-        "finished": 22,
+        "finished": 33,
         "feeder": 0,
-        "bulls": 19,
-        "cows": 4
+        "bulls": 4,
+        "cows": 8
       }
     },
     "saleDay": "Wednesday",
@@ -847,10 +1249,22 @@
               "head": 4
             },
             {
+              "range": "1400-1499 lbs",
+              "type": "holstein",
+              "avgPrice": 194.83,
+              "head": 3
+            },
+            {
               "range": "1500-1599 lbs",
               "type": "beef",
               "avgPrice": 205.79,
               "head": 7
+            },
+            {
+              "range": "1500-1599 lbs",
+              "type": "holstein",
+              "avgPrice": 192.42,
+              "head": 3
             },
             {
               "range": "1600-1699 lbs",
@@ -865,14 +1279,43 @@
               "head": 1
             },
             {
+              "range": "1600-1699 lbs",
+              "type": "holstein",
+              "avgPrice": 192.67,
+              "head": 3
+            },
+            {
               "range": "1700-1799 lbs",
               "type": "beef",
               "avgPrice": 206,
               "head": 1
+            },
+            {
+              "range": "1700-1799 lbs",
+              "type": "holstein",
+              "avgPrice": 191.75,
+              "head": 2
             }
           ],
           "feederWeightAvgs": [],
           "bullsWeightAvgs": [
+            {
+              "range": "1400-1499 lbs",
+              "avgPrice": 170,
+              "head": 1
+            },
+            {
+              "range": "1500-1599 lbs",
+              "avgPrice": 169,
+              "head": 1
+            },
+            {
+              "range": "1800-1899 lbs",
+              "avgPrice": 173,
+              "head": 2
+            }
+          ],
+          "cowsWeightAvgs": [
             {
               "range": "1300-1399 lbs",
               "avgPrice": 130,
@@ -880,39 +1323,109 @@
             },
             {
               "range": "1400-1499 lbs",
-              "avgPrice": 169.42,
-              "head": 6
+              "avgPrice": 131,
+              "head": 2
             },
             {
               "range": "1500-1599 lbs",
-              "avgPrice": 175.25,
-              "head": 5
+              "avgPrice": 130,
+              "head": 1
             },
             {
               "range": "1600-1699 lbs",
-              "avgPrice": 168.6,
-              "head": 5
+              "avgPrice": 132.5,
+              "head": 2
             },
             {
-              "range": "1700-1799 lbs",
-              "avgPrice": 191.75,
+              "range": "1800-1899 lbs",
+              "avgPrice": 133,
               "head": 2
             }
           ],
-          "cowsWeightAvgs": [
-            {
-              "range": "1800-1899 lbs",
-              "avgPrice": 153,
-              "head": 4
-            }
-          ],
           "headCount": {
-            "finished": 22,
+            "finished": 33,
             "feeder": 0,
-            "bulls": 19,
-            "cows": 4
+            "bulls": 4,
+            "cows": 8
           }
         },
+        "hogs": null,
+        "liteTestNote": null
+      },
+      {
+        "day": "Monday Special",
+        "date": "2026-12-14",
+        "slaughter": {
+          "beef": null,
+          "crossbred": null,
+          "holstein": null
+        },
+        "feeder": {
+          "beef": {
+            "low": 250,
+            "high": 475
+          },
+          "crossbred": null,
+          "holstein": null,
+          "liteTest": false
+        },
+        "feederWeights": [
+          {
+            "range": "300–500#",
+            "low": 420,
+            "price": 475,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "500–700#",
+            "low": 335,
+            "price": 445,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "700–900#",
+            "low": 280,
+            "price": 349,
+            "types": [
+              "beef"
+            ],
+            "sex": "steer"
+          },
+          {
+            "range": "300–500#",
+            "low": 385,
+            "price": 440,
+            "types": [
+              "beef"
+            ],
+            "sex": "heifer"
+          },
+          {
+            "range": "500–700#",
+            "low": 321,
+            "price": 420,
+            "types": [
+              "beef"
+            ],
+            "sex": "heifer"
+          },
+          {
+            "range": "700–900#",
+            "low": 250,
+            "price": 330,
+            "types": [
+              "beef"
+            ],
+            "sex": "heifer"
+          }
+        ],
+        "repSales": null,
         "hogs": null,
         "liteTestNote": null
       }
