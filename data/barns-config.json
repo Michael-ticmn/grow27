@@ -7,7 +7,8 @@
     "skipScrape": "Weebly/Cloudflare returns HTTP 403 to GitHub runners since 2026-11-11; fetch from a home connection instead",
     "reports": [
       { "day": "Monday",    "url": "https://centrallivestock.com/monday---cattle.html" },
-      { "day": "Wednesday", "url": "https://www.centrallivestock.com/wednesday---cattle-hogs.html" }
+      { "day": "Wednesday", "url": "https://www.centrallivestock.com/wednesday---cattle-hogs.html" },
+      { "day": "Thursday",  "url": "https://www.centrallivestock.com/thursday---special-feederbred-cow-sale.html" }
     ],
     "reportUrl": "https://centrallivestock.com/monday---cattle.html",
     "parseRules": {
@@ -30,7 +31,8 @@
     "hasTypeBreakdown": true,
     "reports": [
       { "day": "Wednesday", "url": "https://www.lanesborosalescommission.com/wednesday-auction" },
-      { "day": "Friday",    "url": "https://www.lanesborosalescommission.com/friday-auction" }
+      { "day": "Friday",    "url": "https://www.lanesborosalescommission.com/friday-auction" },
+      { "day": "Special",   "url": "https://www.lanesborosalescommission.com/special-feeder-cattle-auction" }
     ],
     "reportUrl": "https://www.lanesborosalescommission.com/wednesday-auction"
   },

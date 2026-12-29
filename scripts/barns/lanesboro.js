@@ -4,6 +4,7 @@
 //
 // Wednesday = slaughter (Market Beef, Market Dairy, Market Cows & Bulls)
 // Friday    = feeder cattle by weight class + cows/bulls
+// Special   = special feeder cattle sales, on their own page (Mondays Oct-Feb, some Fridays)
 //
 // HTML structure: <h5> tags with price format "LOW To HIGH" or "UP To HIGH"
 // No OCR needed — all data is in the DOM as text.
@@ -117,58 +118,46 @@ function toRange(row) {
 // ── Top Producers Parser (Wednesday only) ───────────────────────────────────
 // Lanesboro calls their rep sales "Top Producers" — a highlight list, not
 // exhaustive.  h5 sequence: [NAME:, name, DESCRIPTION:, desc, WEIGHT:, wt, PRICE:, price]
-// Section headers ("Market Beef", "Market Dairy", etc.) live in <div> elements.
+// Each group sits in a tab whose button names the section: Market Beef, Market Dairy,
+// Market Cows, Market Bulls. Cows and bulls look alike otherwise ("BLK", 1560 lbs).
 
-function parseTopProducers($, h5s, id) {
+function parseTopProducers($, id) {
   const sales = { finished: [], cows: [], bulls: [] };
 
-  // Walk h5 sequence for NAME: groups (8 tokens each).
-  // Section headers (Market Beef/Dairy/Cows/Bulls) are in <div> elements outside
-  // the h5 tree, so DOM-order tracking is unreliable in Webflow layouts.
-  // Instead, classify by price + weight heuristic:
-  //   Finished: price >= $200 (beef & dairy slaughter)
-  //   Market cows: price < $200 AND weight >= 1800# (heavy, cheap)
-  //   Market bulls: price < $200 AND weight < 1800#
-  let i = 0;
-  while (i < h5s.length - 7) {
-    if (!/^name:$/i.test(h5s[i])) { i++; continue; }
-    if (!/^description:$/i.test(h5s[i + 2])) { i++; continue; }
-    if (!/^weight:$/i.test(h5s[i + 4])) { i++; continue; }
-    if (!/^price:$/i.test(h5s[i + 6])) { i++; continue; }
-
-    const name = h5s[i + 1];
-    const desc = h5s[i + 3];
-    const weight = parseInt(h5s[i + 5]);
-    const price = parseFloat(h5s[i + 7]);
-    i += 8;
-
-    if (isNaN(price) || price < 50 || price > 500) continue;
-
-    let cattleType = 'beef';
-    const descUp = desc.toUpperCase();
-    if (/HOL/i.test(descUp)) cattleType = 'holstein';
-    else if (/BWF|RWF|XBRD|CROSS|DAIRY/i.test(descUp)) cattleType = 'crossbred';
-
-    let sex = 'steer';
-    if (/HFR/i.test(descUp)) sex = 'heifer';
-
-    // Classify category by price + weight
-    let category;
-    if (price >= 200) {
-      category = 'finished';
-    } else if (!isNaN(weight) && weight >= 1800) {
-      category = 'cows';
-      sex = 'cow';
-    } else {
-      category = 'bulls';
-      sex = 'bull';
+  $('.w-tab-pane').each((_, pane) => {
+    const texts = $(pane).find('h5').map((_, el) => $(el).text().trim()).get().filter(Boolean);
+    if (!texts.some(t => /^name:$/i.test(t))) return;
+    const tab = $(pane).attr('data-w-tab');
+    const section = $(pane).closest('.w-tabs').find('.w-tab-link')
+      .filter((_, el) => $(el).attr('data-w-tab') === tab).text().trim();
+    const cows = /cow/i.test(section), bulls = /bull/i.test(section);
+    const category = cows && !bulls ? 'cows' : bulls && !cows ? 'bulls'
+      : /beef|dairy/i.test(section) ? 'finished' : null;
+    if (!category) {
+      console.warn(`[${id}] top producers: section "${section}" not recognized, skipped`);
+      return;
     }
 
-    sales[category].push({
-      location: name, qty: 1, desc, cattleType, sex,
-      weight: isNaN(weight) ? null : weight, price,
-    });
-  }
+    for (let i = 0; i < texts.length - 7; i++) {
+      if (!/^name:$/i.test(texts[i]) || !/^description:$/i.test(texts[i + 2])
+        || !/^weight:$/i.test(texts[i + 4]) || !/^price:$/i.test(texts[i + 6])) continue;
+      const name = texts[i + 1], desc = texts[i + 3];
+      const weight = parseInt(texts[i + 5]), price = parseFloat(texts[i + 7]);
+      i += 7;
+      if (isNaN(price) || price < 50 || price > 500) continue;
+
+      let cattleType = 'beef';
+      if (/HOL/i.test(desc)) cattleType = 'holstein';
+      else if (/BWF|RWF|XBRD|CROSS|DAIRY/i.test(desc)) cattleType = 'crossbred';
+      const sex = category === 'cows' ? 'cow' : category === 'bulls' ? 'bull'
+        : /HFR/i.test(desc) ? 'heifer' : 'steer';
+
+      sales[category].push({
+        location: name, qty: 1, desc, cattleType, sex,
+        weight: isNaN(weight) ? null : weight, price,
+      });
+    }
+  });
 
   console.log(`[${id}] top producers — finished: ${sales.finished.length}, cows: ${sales.cows.length}, bulls: ${sales.bulls.length}`);
 
@@ -220,6 +209,56 @@ function parseTopProducers($, h5s, id) {
   };
 }
 
+// ── Special Feeder Cattle Auction ───────────────────────────────────────────
+// Rows are "300-500LB STEERS" / "700-1000LB YEARLING HFRS" with no breed: this page is all beef.
+
+const SPECIAL_ROW_RE = /^(\d{3,4})\s*-\s*(\d{3,4})\s*LBS?\s+(YEARLING\s+)?(STEERS|STRS|HEIFERS|HFRS)$/i;
+
+function parseSpecialFeeder($, rows, id) {
+  // Only trust the date next to the head count ("December 14th 2026  2057 Head Sold"); the rest
+  // of the page is full of upcoming sale dates.
+  let reportDate = null;
+  $('body *').each((_, el) => {
+    if (reportDate) return;
+    const own = $(el).contents().filter((_, n) => n.type === 'text').text();
+    if (/head\s*sold/i.test(own)) reportDate = parseReportDate(own);
+  });
+  if (!reportDate) {
+    return { slaughter: null, feeder: null, source: 'fetch_failed', error: 'special feeder report has no sale date' };
+  }
+
+  const feederWeights = [];
+  for (const row of rows) {
+    const m = row.label.match(SPECIAL_ROW_RE);
+    if (!m) continue;
+    const from = parseInt(m[1]), to = parseInt(m[2]);
+    const bad = v => v != null && (v < 100 || v > 900);
+    if (from >= to || row.high == null || bad(row.low) || bad(row.high) || row.low > row.high) {
+      console.warn(`[${id}] special feeder SKIP: ${JSON.stringify(row)}`);
+      continue;
+    }
+    feederWeights.push({
+      range: `${from}–${to}#`, low: row.low, price: row.high, types: ['beef'],
+      sex: /^H/i.test(m[4]) ? 'heifer' : 'steer', ...(m[3] ? { yearling: true } : {}),
+    });
+  }
+  if (feederWeights.length === 0) {
+    return { slaughter: null, feeder: null, source: 'fetch_failed', error: 'no usable special feeder prices' };
+  }
+
+  const lows = feederWeights.map(w => w.low).filter(v => v != null);
+  const beef = { low: lows.length ? Math.min(...lows) : null, high: Math.max(...feederWeights.map(w => w.price)) };
+  const day = new Date(reportDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
+  console.log(`[${id}] special feeder ${reportDate} (${day}): ${feederWeights.length} price rows`);
+  return {
+    slaughter: { beef: null, crossbred: null, holstein: null },
+    feeder: { beef, crossbred: null, holstein: null, liteTest: false },
+    // "Special" keeps it apart from the regular Friday sale when both fall on the same day
+    feederWeights, reportDate, saleDay: `${day} Special`,
+    liteTestNote: null, repSales: null, hogs: null, source: 'scraped', error: null,
+  };
+}
+
 // ── Main Parse Function ─────────────────────────────────────────────────────
 
 async function parse({ id, browser, html, $ }) {
@@ -229,6 +268,10 @@ async function parse({ id, browser, html, $ }) {
     return { slaughter: null, feeder: null, source: 'fetch_failed', error: 'too few h5 elements' };
   }
   console.log(`[${id}] h5 preview: ${h5s.slice(0, 20).join(' | ')}`);
+
+  // The special feeder page's price rows name no breed; the Friday page's always do
+  const special = h5s.some(t => SPECIAL_ROW_RE.test(t));
+  if (special) return parseSpecialFeeder($, parsePriceRows(h5s, id), id);
 
   // Extract report date and head count
   let reportDate = null;
@@ -441,7 +484,7 @@ async function parse({ id, browser, html, $ }) {
   // Parse Top Producers from Wednesday page (Friday is consignment listings, no prices)
   let repSales = null;
   if (isWednesday) {
-    repSales = parseTopProducers($, h5s, id);
+    repSales = parseTopProducers($, id);
   }
 
   return {
