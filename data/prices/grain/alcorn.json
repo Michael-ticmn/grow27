@@ -1,7 +1,7 @@
 {
   "id": "alcorn",
   "name": "Al-Corn Clean Fuel",
-  "lastUpdated": "2026-12-29",
+  "lastUpdated": "2026-12-30",
   "lastSuccess": "2026-12-29",
   "history": [
     {
@@ -18463,6 +18463,13 @@
         }
       },
       "source": "scraped"
+    },
+    {
+      "date": "2026-12-30",
+      "scrapedAt": "2026-12-30T00:06:08.242Z",
+      "locations": {},
+      "source": "fetch_failed",
+      "error": "Waiting for selector `table.cih-table` failed: Waiting failed: 15000ms exceeded"
     }
   ]
 }
