@@ -2,8 +2,8 @@
   "id": "pipestone",
   "name": "Pipestone Livestock Auction",
   "location": "Pipestone MN",
-  "lastUpdated": "2026-12-29",
-  "lastSuccess": "2026-12-22",
+  "lastUpdated": "2026-12-30",
+  "lastSuccess": "2026-12-29",
   "history": [
     {
       "date": "2026-12-29",
@@ -19,6 +19,136 @@
         "liteTest": false
       },
       "source": "pending"
+    },
+    {
+      "date": "2026-12-29",
+      "slaughter": {
+        "beef": {
+          "low": 190,
+          "high": 215.5
+        },
+        "crossbred": {
+          "low": null,
+          "high": 208
+        },
+        "holstein": {
+          "low": 177,
+          "high": 187
+        }
+      },
+      "feeder": {
+        "beef": null,
+        "crossbred": null,
+        "holstein": null,
+        "liteTest": false
+      },
+      "feederWeights": [],
+      "saleDay": "Tuesday",
+      "liteTestNote": null,
+      "repSales": {
+        "finishWeightAvgs": [
+          {
+            "range": "1000-1099 lbs",
+            "type": "beef",
+            "avgPrice": 201,
+            "head": 1
+          },
+          {
+            "range": "1300-1399 lbs",
+            "type": "beef",
+            "avgPrice": 209,
+            "head": 7
+          },
+          {
+            "range": "1500-1599 lbs",
+            "type": "beef",
+            "avgPrice": 206,
+            "head": 11
+          },
+          {
+            "range": "1500-1599 lbs",
+            "type": "holstein",
+            "avgPrice": 179,
+            "head": 1
+          },
+          {
+            "range": "1600-1699 lbs",
+            "type": "beef",
+            "avgPrice": 211.41,
+            "head": 46
+          },
+          {
+            "range": "1600-1699 lbs",
+            "type": "holstein",
+            "avgPrice": 185.13,
+            "head": 4
+          },
+          {
+            "range": "1700-1799 lbs",
+            "type": "beef",
+            "avgPrice": 214.5,
+            "head": 18
+          },
+          {
+            "range": "1900-1999 lbs",
+            "type": "beef",
+            "avgPrice": 201,
+            "head": 1
+          }
+        ],
+        "feederWeightAvgs": [],
+        "bullsWeightAvgs": [],
+        "cowsWeightAvgs": [
+          {
+            "range": "900-999 lbs",
+            "avgPrice": 100,
+            "head": 2
+          },
+          {
+            "range": "1000-1099 lbs",
+            "avgPrice": 114,
+            "head": 2
+          },
+          {
+            "range": "1100-1199 lbs",
+            "avgPrice": 104,
+            "head": 7
+          },
+          {
+            "range": "1300-1399 lbs",
+            "avgPrice": 126.2,
+            "head": 10
+          },
+          {
+            "range": "1400-1499 lbs",
+            "avgPrice": 127.5,
+            "head": 4
+          },
+          {
+            "range": "1500-1599 lbs",
+            "avgPrice": 142,
+            "head": 3
+          },
+          {
+            "range": "1600-1699 lbs",
+            "avgPrice": 140,
+            "head": 2
+          },
+          {
+            "range": "1700-1799 lbs",
+            "avgPrice": 130.6,
+            "head": 10
+          }
+        ],
+        "headCount": {
+          "finished": 89,
+          "feeder": 0,
+          "bulls": 0,
+          "cows": 40
+        }
+      },
+      "hogs": null,
+      "source": "scraped"
     },
     {
       "date": "2026-12-28",
