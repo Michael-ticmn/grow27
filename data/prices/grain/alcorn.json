@@ -1,8 +1,8 @@
 {
   "id": "alcorn",
   "name": "Al-Corn Clean Fuel",
-  "lastUpdated": "2026-12-31",
-  "lastSuccess": "2026-12-31",
+  "lastUpdated": "2027-01-01",
+  "lastSuccess": "2027-01-01",
   "history": [
     {
       "date": "2026-03-26",
@@ -18592,6 +18592,60 @@
             {
               "delivery": "Jul27",
               "cash": 4.29,
+              "basis": -0.32,
+              "futuresMonth": "Jul27"
+            }
+          ]
+        }
+      },
+      "source": "scraped"
+    },
+    {
+      "date": "2027-01-01",
+      "scrapedAt": "2027-01-01T17:50:34.535Z",
+      "locations": {
+        "claremont": {
+          "name": "Al-Corn",
+          "corn": [
+            {
+              "delivery": "Jan27",
+              "cash": 4.11,
+              "basis": -0.3,
+              "futuresMonth": "Mar27"
+            },
+            {
+              "delivery": "Feb27",
+              "cash": 4.08,
+              "basis": -0.33,
+              "futuresMonth": "Mar27"
+            },
+            {
+              "delivery": "Mar27",
+              "cash": 4.08,
+              "basis": -0.33,
+              "futuresMonth": "Mar27"
+            },
+            {
+              "delivery": "Apr27",
+              "cash": 4.19,
+              "basis": -0.32,
+              "futuresMonth": "May27"
+            },
+            {
+              "delivery": "May27",
+              "cash": 4.19,
+              "basis": -0.32,
+              "futuresMonth": "May27"
+            },
+            {
+              "delivery": "Jun27",
+              "cash": 4.28,
+              "basis": -0.32,
+              "futuresMonth": "Jul27"
+            },
+            {
+              "delivery": "Jul27",
+              "cash": 4.28,
               "basis": -0.32,
               "futuresMonth": "Jul27"
             }
